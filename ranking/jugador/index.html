@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jugador · Ranking de los directos · Simulaciones</title>
+<meta name="description" content="Las cifras de un jugador en los directos de Simulaciones: mensajes, victorias y puesto en cada juego.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.png">
+<style>
+@font-face{font-family:Rubik;src:url(../rubik800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+  --fondo:#1b1533;--tarjeta:#251d45;--tarjeta2:#2e2554;--borde:#3a3066;
+  --tinta:#f4f1ff;--tinta2:#b9b1d9;--tinta3:#8c84ad;
+  --barra:#4fd6c8;--oro:#ffd23f;--plata:#d5d9e6;--bronce:#e39a5c;
+  --grad:linear-gradient(90deg,#f07ad8,#a97cff 35%,#5cc8ff 70%,#6ff0c4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:12px 14px 60px}
+.titulo{font-family:Rubik,system-ui,sans-serif;font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+.arriba{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.arriba a{color:var(--tinta2);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:8px;padding:6px 0}
+.arriba img{width:36px;height:36px;border-radius:10px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.heroe{position:relative;overflow:hidden;background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:18px 16px 16px;
+  display:flex;gap:14px;align-items:center}
+.heroe::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--grad)}
+.heroe .bg{width:84px;height:56px;border-radius:8px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px rgba(0,0,0,.35)}
+.heroe .t{min-width:0}
+.heroe h1{font-size:clamp(20px,5.6vw,32px);line-height:1.1;margin:0;overflow-wrap:anywhere;text-transform:none}   /* el @ tal cual */
+@media(max-width:420px){.heroe{padding:16px 14px 14px;gap:12px}.heroe .bg{width:60px;height:40px;border-radius:6px}}
+.heroe p{margin:4px 0 0;color:var(--tinta2);font-size:14.5px}
+.socio{display:inline-block;margin-top:8px;background:var(--oro);color:#1b1533;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.cifras{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+@media(min-width:560px){.cifras{grid-template-columns:repeat(4,1fr)}}
+.cifra{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:10px 12px;min-width:0}
+.cifra b{display:block;font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cifra small{color:var(--tinta2);font-size:13px}
+.cifra.oro b{color:var(--oro)}
+.bloque{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:14px;margin:12px 0}
+.bloque h2{font-size:19px;margin:0 0 2px}
+.bloque .sub{color:var(--tinta2);font-size:14px;margin:0 0 10px}
+.jg{border-top:1px solid var(--borde);padding:12px 0}
+.jg:first-of-type{border-top:0;padding-top:4px}
+.jg .cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.jg h3{font-size:16px;margin:0}
+.jg .cab p{margin:1px 0 0;color:var(--tinta3);font-size:13px}
+.puesto{flex:none;font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:15px;background:var(--tarjeta2);border-radius:999px;padding:3px 10px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.puesto.p1{background:var(--oro);color:#1b1533}.puesto.p2{background:var(--plata);color:#1b1533}.puesto.p3{background:var(--bronce);color:#1b1533}
+.puesto.no{font-family:inherit;font-weight:600;font-size:13px;color:var(--tinta2)}
+.jg .num{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--tinta2);font-size:14px}
+.jg .num b{color:var(--tinta);font-size:17px;font-variant-numeric:tabular-nums}
+.pista{height:6px;border-radius:999px;background:var(--tarjeta2);margin:8px 0 4px;overflow:hidden}
+.pista i{display:block;height:100%;border-radius:999px;background:var(--barra);min-width:3px}
+.jg .lider{color:var(--tinta3);font-size:12.5px;margin:0}
+.pais{display:flex;gap:12px;align-items:center}
+.pais img{width:54px;height:36px;border-radius:6px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.pais b{font-size:17px}
+.pais p{margin:2px 0 0;color:var(--tinta2);font-size:14px}
+.botones{display:grid;gap:8px;margin:16px 0 0}
+@media(min-width:560px){.botones{grid-template-columns:1fr 1fr}}
+.boton{display:block;width:100%;text-align:center;border-radius:14px;padding:12px;font:inherit;font-family:Rubik,system-ui,sans-serif;font-weight:800;
+  text-transform:uppercase;font-size:15px;text-decoration:none;cursor:pointer;border:0}
+.boton.juega{background:var(--grad);color:#1b1533}
+.boton.comparte{background:var(--tinta);color:var(--fondo)}
+.aviso{text-align:center;padding:36px 10px;color:var(--tinta2)}
+.aviso h1{color:var(--tinta);font-size:22px;margin:0 0 8px}
+.aviso a{color:var(--tinta)}
+footer{color:var(--tinta3);font-size:13.5px;margin-top:28px;text-align:center}
+footer a{color:var(--tinta2)}
+</style></head><body><main>
+<div class="arriba">
+  <a href="../"><span aria-hidden="true">←</span> Ranking de los directos</a>
+  <a href="../" aria-label="Simulaciones"><img src="../logo.png" alt=""></a>
+</div>
+<div id="ficha"><p class="aviso">Cargando…</p></div>
+<footer>
+  <p>Cifras de los últimos 30 días, con el nombre que se ve en el directo. Se actualiza cada pocos minutos.<br>
+  ¿Es tu página y no quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y la quitamos.
+  · <a href="../../privacidad/#es">Privacidad</a></p>
+  <p>Sin apuestas, sin premios y sin compras: solo por diversión.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const N = new Intl.NumberFormat("es-ES");
+const $ = s => document.querySelector(s);
+const ID = (new URLSearchParams(location.search).get("id") || "").toLowerCase();
+const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"]};
+let D = null;
+
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
+function pais(iso) { return (D && D.nombres[iso]) || iso || "Sin país"; }
+function band(iso, cls) {
+  return iso ? `<img class="${cls}" src="../banderas/${esc(iso)}.png" alt="Bandera de ${esc(pais(iso))}" onerror="this.style.visibility='hidden'">` : "";
+}
+function plural(n, uno, varios) { return N.format(n) + " " + (n === 1 ? uno : varios); }
+function cuando(d) { return d <= 0 ? "Ha jugado hoy" : d === 1 ? "Jugó ayer" : `Jugó hace ${d} días`; }
+function meses(m) { return m >= 12 ? plural(Math.floor(m / 12), "año", "años") : m > 0 ? plural(m, "mes", "meses") : "nuevo"; }
+
+function aviso(titulo, texto) {
+  $("#ficha").innerHTML = `<div class="aviso"><h1 class="titulo">${esc(titulo)}</h1><p>${texto}</p>
+    <p><a class="boton juega" href="https://www.youtube.com/@SimulacionesES/live">¡Escribe tu país en el directo y juega!</a></p></div>`;
+}
+
+function pinta(f) {
+  document.title = `${f.n} · Ranking de los directos · Simulaciones`;
+  const total = D.totales.visibles || D.totales.jugadores;
+  const juegos = D.juegos.filter(j => f.g[j.id]).sort((a, b) => (f.g[a.id][2] || 1e9) - (f.g[b.id][2] || 1e9) || f.g[b.id][0] - f.g[a.id][0]);
+  const tarjetas = juegos.map(j => {
+    const [v, w, p] = f.g[j.id];
+    const [varios, uno] = QUE[j.cuenta] || QUE.mensajes;
+    const lider = j.top.length ? j.top[0].v : 0;
+    const ancho = lider > 0 ? Math.max(1, Math.min(100, Math.round(100 * v / lider))) : 0;
+    const pz = p ? `<span class="puesto${p <= 3 ? " p" + p : ""}">${p <= 3 ? ["🥇", "🥈", "🥉"][p - 1] + " " : ""}#${N.format(p)}</span>`
+                 : `<span class="puesto no">${j.cuenta === "pepitas" ? "Sin pepitas esta semana" : "Sin puesto"}</span>`;
+    const pie = p === 1 ? "¡Va primero en este juego!" : lider > 0 && v < lider ? `El primero lleva ${N.format(lider)}` : "";
+    return `<div class="jg"><div class="cab"><div><h3 class="titulo">${esc(j.titulo)}</h3><p>${p ? `Puesto ${N.format(p)} de ${N.format(j.clasificados || j.jugadores)}` : esc(j.sub)}</p></div>${pz}</div>
+      <div class="num"><span><b>${N.format(v)}</b> ${v === 1 ? uno : varios}</span>${j.cuenta === "pepitas" ? "" : `<span><b>${N.format(w)}</b> ${w === 1 ? "victoria" : "victorias"}</span>`}</div>
+      ${lider > 0 ? `<div class="pista" role="img" aria-label="${ancho} % de lo que lleva el primero"><i style="width:${ancho}%"></i></div>` : ""}
+      ${pie ? `<p class="lider">${pie}</p>` : ""}</div>`;
+  }).join("");
+
+  const posPais = D.paises.findIndex(p => p.iso === f.i);
+  const vicPais = posPais >= 0 ? D.paises[posPais].v : 0;
+  const posLiga = D.liga.puntos.findIndex(p => p.iso === f.i);
+  const linea = [];
+  if (vicPais) linea.push(`${plural(vicPais, "victoria", "victorias")} este mes (puesto ${posPais + 1} de los países)`);
+  if (posLiga >= 0) linea.push(`${N.format(D.liga.puntos[posLiga].v)} puntos en la liga de esta semana (puesto ${posLiga + 1})`);
+
+  $("#ficha").innerHTML = `
+    <section class="heroe">${band(f.i, "bg")}<div class="t"><h1 class="titulo">${esc(f.n)}</h1>
+      <p>${esc(pais(f.i))} · ${cuando(f.d)}</p>${"s" in f ? `<span class="socio">⭐ Miembro del canal · ${meses(f.s)}</span>` : ""}</div></section>
+    <div class="cifras">
+      <div class="cifra${f.p <= 3 ? " oro" : ""}"><b>#${N.format(f.p)}</b><small>de ${N.format(total)} jugadores</small></div>
+      <div class="cifra"><b>${N.format(f.m)}</b><small>${f.m === 1 ? "mensaje que contó" : "mensajes que contaron"}</small></div>
+      <div class="cifra"><b>${N.format(f.w)}</b><small>${f.w === 1 ? "victoria" : "victorias"}</small></div>
+      <div class="cifra"><b>${juegos.length}</b><small>${juegos.length === 1 ? "juego" : "juegos distintos"}</small></div>
+    </div>
+    <div class="bloque"><h2 class="titulo">Juego a juego</h2><p class="sub">Puesto en cada juego en los últimos 30 días.</p>${tarjetas}</div>
+    ${f.i ? `<div class="bloque"><h2 class="titulo">Juega con</h2><div class="pais">${band(f.i, "")}<div><b>${esc(pais(f.i))}</b>
+      <p>${linea.length ? linea.map(esc).join("<br>") : "Este mes aún no ha ganado. ¡A por la primera victoria!"}</p></div></div></div>` : ""}
+    <div class="botones">
+      <button class="boton comparte" id="comparte">Compartir esta página</button>
+      <a class="boton juega" href="https://www.youtube.com/@SimulacionesES/live">¡A jugar en el directo!</a>
+    </div>`;
+  $("#comparte").addEventListener("click", comparte);
+}
+
+async function comparte() {
+  const b = $("#comparte"), url = location.href;
+  try {
+    if (navigator.share) { await navigator.share({title: document.title, url}); return; }
+    await navigator.clipboard.writeText(url);
+    b.textContent = "¡Enlace copiado!";
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    prompt("Copia el enlace:", url);
+  }
+  setTimeout(() => { b.textContent = "Compartir esta página"; }, 2500);
+}
+
+async function carga() {
+  if (!/^[0-9a-f]{10}$/.test(ID)) { aviso("Falta el jugador", 'Busca tu nombre en el <a href="../">ranking</a> y toca en él.'); return; }
+  const t = Math.floor(Date.now() / 60000);
+  try {
+    const [rd, rj] = await Promise.all([fetch("../datos.json?t=" + t, {cache: "no-store"}), fetch(`../j/${ID.slice(0, 2)}.json?t=${t}`, {cache: "no-store"})]);
+    D = await rd.json();
+    const fichas = rj.ok ? await rj.json() : {};
+    if (!fichas[ID]) {
+      aviso("No encontramos a este jugador", 'Puede que lleve más de 30 días sin jugar. Busca tu nombre en el <a href="../">ranking</a>.');
+      return;
+    }
+    pinta(fichas[ID]);
+  } catch (e) {
+    if (!D) aviso("No se han podido cargar los datos", 'Prueba otra vez en un momento o vuelve al <a href="../">ranking</a>.');
+  }
+}
+carga();
+setInterval(() => { if (!document.hidden) carga(); }, 5 * 60000);
+</script>
+</body></html>
