@@ -73,7 +73,7 @@ ol.rk li.ir::after{content:"›";color:var(--tinta3);font-weight:700;font-size:1
 .buscar input{flex:1;min-width:0;font:inherit;color:var(--tinta);background:var(--tarjeta2);border:1px solid var(--borde);border-radius:12px;padding:10px 12px}
 .buscar input::placeholder{color:var(--tinta3)}
 #resultado{margin-top:8px}
-#resultado .nada{color:var(--tinta2);font-size:14px;margin:6px 2px}
+#resultado .nada,ol.rk .nada{color:var(--tinta2);font-size:14px;margin:6px 2px}
 details.juego{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;margin:10px 0;overflow:hidden}
 details.juego summary{list-style:none;cursor:pointer;padding:14px;display:flex;gap:10px;align-items:center}
 details.juego summary::-webkit-details-marker{display:none}
@@ -95,6 +95,14 @@ details.juego[open] summary::after{transform:rotate(180deg)}
 .podio span{display:flex;align-items:center;gap:5px;min-width:0}
 .podio img{width:24px;height:16px;border-radius:3px;object-fit:cover}
 .reparto{color:var(--tinta3);font-size:12.5px}
+.fl{font-weight:700;margin-right:5px;font-variant-numeric:tabular-nums}
+.fl.sube{color:#6ff0c4}.fl.baja{color:#ff8fa3}.fl.nuevo{color:var(--oro);font-size:11px;letter-spacing:.04em}
+.destacado{position:relative;overflow:hidden}
+.destacado::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+.jds{display:flex;gap:14px;align-items:center;margin-top:6px;text-decoration:none;color:inherit}
+.jds img{width:72px;height:48px;border-radius:8px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.jds b{display:block;font-size:20px;overflow-wrap:anywhere}
+.jds small{color:var(--tinta2);font-size:14px}
 .marco{display:block}
 aside.lado{display:none}
 @media(min-width:1180px){
@@ -155,10 +163,15 @@ footer a{color:var(--tinta2)}
     <div class="buscar"><input id="q" type="search" placeholder="@tu_nombre" autocomplete="off" aria-label="Buscar tu nombre"></div>
     <div id="resultado"></div>
   </div>
+  <div class="bloque destacado" id="b-semana" hidden>
+    <h2 class="titulo">Jugador de la semana</h2>
+    <div id="jds"></div>
+  </div>
   <div class="bloque">
     <h2 class="titulo">Los mejores jugadores</h2>
-    <p class="sub">Todos los juegos juntos, últimos 30 días.</p>
+    <p class="sub" id="jug-sub">Todos los juegos juntos, últimos 30 días.</p>
     <div class="chips" role="group" aria-label="Ordenar por">
+      <button aria-pressed="false" data-orden="semana" hidden>Esta semana</button>
       <button aria-pressed="true" data-orden="mensajes">Más mensajes</button>
       <button aria-pressed="false" data-orden="victorias">Más victorias</button>
     </div>
@@ -214,12 +227,18 @@ function band(iso, cls) {
 }
 function plural(n, uno, varios) { return N.format(n) + " " + (n === 1 ? uno : varios); }
 
-function fila(pos, iso, nombre, sub, valor, valorSub, max, id) {
+// Flecha frente a cómo acabó ayer (novedades, 27-12): «▲3», «▼2», «NUEVO»; nada si no se movió o no hay datos
+function flecha(f) {
+  if (!D || !D.novedades || f === undefined || f === null || f === 0) return "";
+  if (f === "N") return `<span class="fl nuevo">NUEVO</span>`;
+  return f > 0 ? `<span class="fl sube" aria-label="sube ${f}">▲${f}</span>` : `<span class="fl baja" aria-label="baja ${-f}">▼${-f}</span>`;
+}
+function fila(pos, iso, nombre, sub, valor, valorSub, max, id, f) {
   const ancho = max > 0 ? Math.max(1, Math.round(100 * valor / max)) : 0;
   const cls = [pos <= 3 ? "p" + pos : "", id ? "ir" : ""].filter(Boolean).join(" ");
   const nom = id ? `<a href="jugador/?id=${esc(id)}">${esc(nombre)}</a>` : esc(nombre);
   return `<li${cls ? ` class="${cls}"` : ""}><div class="pos"><span>${N.format(pos)}</span></div>${band(iso)}
-    <div class="nom"><b>${nom}</b>${sub ? `<small>${esc(sub)}</small>` : ""}<div class="barra" style="width:${ancho}%"></div></div>
+    <div class="nom"><b>${nom}</b>${sub || flecha(f) ? `<small>${flecha(f)}${esc(sub)}</small>` : ""}<div class="barra" style="width:${ancho}%"></div></div>
     <div class="val">${N.format(valor)}${valorSub ? `<small>${esc(valorSub)}</small>` : ""}</div></li>`;
 }
 
@@ -239,15 +258,35 @@ function cifras() {
   $("#cifras").innerHTML = c.map(([v, txt]) => `<div class="cifra"><b>${N.format(v)}</b><small>${txt}</small></div>`).join("");
 }
 
-let orden = "mensajes", cuantosJ = 10;
+let orden = null, cuantosJ = 10;
+function fechaLarga(iso) { return new Date(iso + "T12:00:00Z").toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"}); }
 function jugadores() {
-  const lista = D.jugadores[orden].slice(0, cuantosJ);
-  const k = orden === "mensajes" ? "m" : "w";
+  const S = D.novedades ? D.semana : null;
+  if (!orden || (orden === "semana" && !S)) orden = S ? "semana" : "mensajes";
+  document.querySelectorAll("[data-orden]").forEach(x => x.setAttribute("aria-pressed", x.dataset.orden === orden));
+  document.querySelector('[data-orden="semana"]').hidden = !S;
+  // el jugador de la semana (novedades)
+  $("#b-semana").hidden = !(S && S.top.length);
+  if (S && S.top.length) {
+    const t = S.top[0];
+    $("#jds").innerHTML = `<a class="jds" href="jugador/?id=${esc(t.id)}">${band(t.iso, "")}<div><b>${esc(t.n)}</b>
+      <small>${esc(pais(t.iso))} · ${plural(t.m, "mensaje", "mensajes")} y ${plural(t.w, "victoria", "victorias")} ${S.parcial ? "desde que empezó la cuenta" : "desde el lunes"}</small></div></a>`;
+  }
+  const todas = orden === "semana" ? S.top : D.jugadores[orden];
+  const lista = todas.slice(0, cuantosJ);
+  const k = orden === "victorias" ? "w" : "m";
   const max = lista.length ? lista[0][k] : 0;
-  $("#rk-jugadores").innerHTML = lista.map((f, i) => orden === "mensajes"
-    ? fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.w, "victoria", "victorias")}`, f.m, "mensajes", max, f.id)
-    : fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.m, "mensaje", "mensajes")}`, f.w, "victorias", max, f.id)).join("");
-  $("#mas-jugadores").hidden = cuantosJ >= D.jugadores[orden].length;
+  $("#jug-sub").textContent = orden === "semana"
+    ? (S.parcial ? "Todos los juegos juntos, desde que empezó la cuenta." : `Todos los juegos juntos, desde el ${fechaLarga(S.desde)}.`)
+    : "Todos los juegos juntos, últimos 30 días.";
+  // la flecha es el puesto general (por mensajes) frente a ayer: solo cuadra en esa lista
+  const fl = f => orden === "mensajes" ? f.f : null;
+  $("#rk-jugadores").innerHTML = lista.map((f, i) => orden === "victorias"
+    ? fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.m, "mensaje", "mensajes")}`, f.w, "victorias", max, f.id, fl(f))
+    : fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.w, "victoria", "victorias")}`, f.m, "mensajes", max, f.id, fl(f))).join("")
+    || `<p class="nada">Aún no ha jugado nadie esta semana. ¡Sé el primero!</p>`;
+  $("#mas-jugadores").hidden = cuantosJ >= todas.length;
+  $("#mas-jugadores").textContent = `Ver los ${Math.min(todas.length, 50)} primeros`;
 }
 
 // Como normal() y letra() de web_ranking.py: el buscador de todos va en b/<primera letra>.json
@@ -363,7 +402,7 @@ function pestana(id) {
 document.querySelectorAll("nav.pestanas button").forEach(b => b.addEventListener("click", () => pestana(b.id.slice(2))));
 document.querySelectorAll("[data-orden]").forEach(b => b.addEventListener("click", () => {
   orden = b.dataset.orden;
-  document.querySelectorAll("[data-orden]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  cuantosJ = 10;
   jugadores();
 }));
 $("#mas-jugadores").addEventListener("click", () => { cuantosJ = 50; jugadores(); });

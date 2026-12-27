@@ -64,6 +64,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--oro);outline-offset
   text-transform:uppercase;font-size:15px;text-decoration:none;cursor:pointer;border:0}
 .boton.juega{background:var(--grad);color:#1b1533}
 .boton.comparte{background:var(--tinta);color:var(--fondo)}
+.marcas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.marca{background:var(--tarjeta2);color:var(--tinta);border-radius:999px;padding:3px 10px;font-weight:650;font-size:13px}
+.marca.sube{color:#6ff0c4}.marca.baja{color:#ff8fa3}
+.semana{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--tinta2);font-size:14.5px}
+.semana b{color:var(--tinta);font-size:22px;font-family:Rubik,system-ui,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+.boton.tarjeta{background:var(--tarjeta2);color:var(--tinta);border:1px solid var(--borde)}
+@media(min-width:560px){.boton.tarjeta{grid-column:1 / -1}}
+.vista{display:block;width:100%;max-width:540px;margin:0 auto;border-radius:18px}
 .aviso{text-align:center;padding:36px 10px;color:var(--tinta2)}
 .aviso h1{color:var(--tinta);font-size:22px;margin:0 0 8px}
 .aviso a{color:var(--tinta)}
@@ -88,7 +96,8 @@ const N = new Intl.NumberFormat("es-ES");
 const $ = s => document.querySelector(s);
 const ID = (new URLSearchParams(location.search).get("id") || "").toLowerCase();
 const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"], zombis: ["zombis", "zombi"]};
-let D = null;
+let D = null, F = null, JS = [];
+const VER = new URLSearchParams(location.search).get("ver");   // «?ver=tarjeta»: enseña la tarjeta (vista previa y pruebas)
 
 function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
 function pais(iso) { return (D && D.nombres[iso]) || iso || "Sin país"; }
@@ -129,23 +138,153 @@ function pinta(f) {
   if (vicPais) linea.push(`${plural(vicPais, "victoria", "victorias")} este mes (puesto ${posPais + 1} de los países)`);
   if (posLiga >= 0) linea.push(`${N.format(D.liga.puntos[posLiga].v)} puntos en la liga de esta semana (puesto ${posLiga + 1})`);
 
+  F = f; JS = juegos;
+  // novedades (27-12, apagadas hasta que se activen): racha, días jugados, flecha y la semana
+  const nov = D.novedades === true;
+  const marcas = [];
+  if (nov && f.r >= 2) marcas.push(`<span class="marca">🔥 ${f.r} días seguidos</span>`);
+  if (nov && f.dj >= 2 && f.dj > (f.r || 0)) marcas.push(`<span class="marca">${f.dj} días jugados este mes</span>`);
+  if (nov && typeof f.f === "number" && f.f !== 0)
+    marcas.push(f.f > 0 ? `<span class="marca sube">▲ ${f.f} ${f.f === 1 ? "puesto" : "puestos"} desde ayer</span>`
+                        : `<span class="marca baja">▼ ${-f.f} ${f.f === -1 ? "puesto" : "puestos"} desde ayer</span>`);
+  const semana = nov && D.semana ? `<div class="bloque"><h2 class="titulo">Esta semana</h2>
+      <p class="sub">${D.semana.parcial ? "Desde que empezó la cuenta" : "Desde el lunes"}, todos los juegos juntos.</p>
+      <div class="semana">${f.sp ? `<span><b>#${N.format(f.sp)}</b> de ${N.format(D.semana.jugadores)}</span>` : "<span>Aún no ha jugado esta semana</span>"}
+      <span><b>${N.format(f.sm || 0)}</b> ${f.sm === 1 ? "mensaje" : "mensajes"}</span><span><b>${N.format(f.sw || 0)}</b> ${f.sw === 1 ? "victoria" : "victorias"}</span></div></div>` : "";
+
   $("#ficha").innerHTML = `
     <section class="heroe">${band(f.i, "bg")}<div class="t"><h1 class="titulo">${esc(f.n)}</h1>
-      <p>${esc(pais(f.i))} · ${cuando(f.d)}</p>${"s" in f ? `<span class="socio">⭐ Miembro del canal · ${meses(f.s)}</span>` : ""}</div></section>
+      <p>${esc(pais(f.i))} · ${cuando(f.d)}</p>${"s" in f ? `<span class="socio">⭐ Miembro del canal · ${meses(f.s)}</span>` : ""}
+      ${marcas.length ? `<div class="marcas">${marcas.join("")}</div>` : ""}</div></section>
     <div class="cifras">
       <div class="cifra${f.p <= 3 ? " oro" : ""}"><b>#${N.format(f.p)}</b><small>de ${N.format(total)} jugadores</small></div>
       <div class="cifra"><b>${N.format(f.m)}</b><small>${f.m === 1 ? "mensaje que contó" : "mensajes que contaron"}</small></div>
       <div class="cifra"><b>${N.format(f.w)}</b><small>${f.w === 1 ? "victoria" : "victorias"}</small></div>
       <div class="cifra"><b>${juegos.length}</b><small>${juegos.length === 1 ? "juego" : "juegos distintos"}</small></div>
     </div>
+    ${semana}
     <div class="bloque"><h2 class="titulo">Juego a juego</h2><p class="sub">Puesto en cada juego en los últimos 30 días.</p>${tarjetas}</div>
     ${f.i ? `<div class="bloque"><h2 class="titulo">Juega con</h2><div class="pais">${band(f.i, "")}<div><b>${esc(pais(f.i))}</b>
       <p>${linea.length ? linea.map(esc).join("<br>") : "Este mes aún no ha ganado. ¡A por la primera victoria!"}</p></div></div></div>` : ""}
     <div class="botones">
       <button class="boton comparte" id="comparte">Compartir esta página</button>
       <a class="boton juega" href="https://www.youtube.com/@SimulacionesES/live">¡A jugar en el directo!</a>
+      ${nov ? `<button class="boton tarjeta" id="tarjeta">Descargar mi tarjeta</button>` : ""}
     </div>`;
   $("#comparte").addEventListener("click", comparte);
+  if (nov) $("#tarjeta").addEventListener("click", descarga);
+  if (nov && VER === "tarjeta") vista();
+}
+
+// ---------------------------------------------------------------- tarjeta para compartir (novedades)
+// 1080x1920 (historias y estados): su bola con cara, su @, su puesto, sus cifras, su mejor juego y la dirección.
+const CT = {fondo: "#1b1533", tarjeta: "#251d45", borde: "#3a3066", tinta: "#f4f1ff", tinta2: "#b9b1d9", oro: "#ffd23f", turquesa: "#4fd6c8", raya: "#120d24"};
+function carga_img(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+function degradado(x, x0, x1) {
+  const g = x.createLinearGradient(x0, 0, x1, 0);
+  [["#f07ad8", 0], ["#a97cff", .35], ["#5cc8ff", .7], ["#6ff0c4", 1]].forEach(([c, t]) => g.addColorStop(t, c));
+  return g;
+}
+function caja(x, X, Y, W, H, r) {                       // a mano: roundRect no lo tienen los móviles viejos
+  x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r);
+  x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath();
+}
+function cabe(x, txt, peso, tam, min, ancho) {          // la letra más grande (hasta min) con la que cabe en «ancho»
+  for (let t = tam; t >= min; t -= 2) { x.font = `${peso} ${t}px Rubik, system-ui, sans-serif`; if (x.measureText(txt).width <= ancho) return t; }
+  return min;
+}
+function bola(x, cx, cy, r, img) {
+  x.save();
+  x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2);
+  x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 50; x.shadowOffsetY = 22;
+  x.fillStyle = CT.tarjeta; x.fill();
+  x.shadowColor = "transparent";
+  x.clip();
+  if (img) { const k = Math.max(2 * r / img.width, 2 * r / img.height); x.drawImage(img, cx - img.width * k / 2, cy - img.height * k / 2, img.width * k, img.height * k); }
+  const g = x.createRadialGradient(cx - r * .35, cy - r * .45, r * .05, cx, cy, r * 1.05);
+  g.addColorStop(0, "rgba(255,255,255,.38)"); g.addColorStop(.45, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.38)");
+  x.fillStyle = g; x.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  x.restore();
+  x.lineWidth = 12; x.strokeStyle = CT.raya; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+  for (const dx of [-0.3, 0.24]) {                    // los ojos, mirando un poco a la derecha
+    const ex = cx + dx * r, ey = cy - 0.1 * r;
+    x.beginPath(); x.ellipse(ex, ey, r * .16, r * .21, 0, 0, Math.PI * 2);
+    x.fillStyle = "#fff"; x.fill(); x.lineWidth = 8; x.strokeStyle = CT.raya; x.stroke();
+    x.beginPath(); x.ellipse(ex + r * .05, ey + r * .03, r * .075, r * .1, 0, 0, Math.PI * 2); x.fillStyle = CT.raya; x.fill();
+  }
+}
+async function tarjeta() {
+  const f = F, W = 1080, H = 1920, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  await document.fonts.load("800 80px Rubik").catch(() => {});
+  const [logo, flag] = await Promise.all([carga_img("../logo.png"),
+    f.i ? carga_img(`../banderas/g/${f.i}.png`).then(b => b || carga_img(`../banderas/${f.i}.png`)) : null]);
+  // fondo con dos manchas de color
+  x.fillStyle = CT.fondo; x.fillRect(0, 0, W, H);
+  for (const [mx, my, mr, col] of [[150, 380, 620, "rgba(240,122,216,.22)"], [960, 1500, 700, "rgba(92,200,255,.18)"]]) {
+    const g = x.createRadialGradient(mx, my, 0, mx, my, mr); g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  x.fillStyle = degradado(x, 0, W); x.fillRect(0, 0, W, 16);
+  // cabecera: logo y «RANKING DE LOS DIRECTOS»
+  if (logo) { x.save(); caja(x, 80, 96, 132, 132, 30); x.clip(); x.drawImage(logo, 80, 96, 132, 132); x.restore(); }
+  x.textBaseline = "alphabetic"; x.textAlign = "left";
+  x.font = "800 50px Rubik, system-ui, sans-serif"; x.fillStyle = CT.tinta; x.fillText("RANKING DE LOS", 240, 154);
+  x.fillStyle = degradado(x, 240, 560); x.fillText("DIRECTOS", 240, 212);
+  // la bola
+  bola(x, W / 2, 650, 270, flag);
+  // nombre, país y cuándo
+  x.textAlign = "center"; x.fillStyle = CT.tinta;
+  cabe(x, f.n, 800, 100, 44, 940); x.fillText(f.n, W / 2, 1040);
+  x.font = "600 40px system-ui, sans-serif"; x.fillStyle = CT.tinta2;
+  x.fillText(`${pais(f.i)} · ${cuando(f.d)}`, W / 2, 1102);
+  // el puesto
+  x.font = "800 180px Rubik, system-ui, sans-serif"; x.fillStyle = f.p <= 3 ? CT.oro : CT.tinta;
+  x.fillText(`#${N.format(f.p)}`, W / 2, 1300);
+  x.font = "600 40px system-ui, sans-serif"; x.fillStyle = CT.tinta2;
+  x.fillText(`de ${N.format(D.totales.visibles || D.totales.jugadores)} jugadores`, W / 2, 1362);
+  // tres cifras
+  const cif = [[f.m, "mensajes"], [f.w, f.w === 1 ? "victoria" : "victorias"], [JS.length, JS.length === 1 ? "juego" : "juegos"]];
+  cif.forEach(([v, t], k) => {
+    const X = 80 + k * 315, Y = 1420;
+    caja(x, X, Y, 290, 170, 28); x.fillStyle = CT.tarjeta; x.fill(); x.lineWidth = 3; x.strokeStyle = CT.borde; x.stroke();
+    x.fillStyle = CT.tinta; cabe(x, N.format(v), 800, 70, 36, 250); x.fillText(N.format(v), X + 145, Y + 92);
+    x.font = "600 34px system-ui, sans-serif"; x.fillStyle = CT.tinta2; x.fillText(t, X + 145, Y + 142);
+  });
+  // su mejor juego (o su semana)
+  const mejor = JS.find(j => f.g[j.id][2]);
+  const linea = f.sp && f.sp <= 50 ? `Esta semana: #${N.format(f.sp)}` + (mejor ? `  ·  ${mejor.titulo} #${N.format(f.g[mejor.id][2])}` : "")
+              : mejor ? `Su mejor juego: ${mejor.titulo} · #${N.format(f.g[mejor.id][2])}` : "";
+  if (linea) { x.fillStyle = CT.tinta; cabe(x, linea, 800, 40, 26, 940); x.fillText(linea, W / 2, 1680); }
+  // pie
+  x.font = "800 50px Rubik, system-ui, sans-serif"; x.fillStyle = CT.turquesa; x.fillText("simulacioneses.github.io", W / 2, 1800);
+  x.font = "600 34px system-ui, sans-serif"; x.fillStyle = CT.tinta2;
+  x.fillText("¡Escribe tu país en el directo de @SimulacionesES!", W / 2, 1858);
+  return c;
+}
+async function descarga() {
+  const b = $("#tarjeta");
+  b.disabled = true; b.textContent = "Haciendo tu tarjeta…";
+  try {
+    const c = await tarjeta();
+    const blob = await new Promise(res => c.toBlob(res, "image/png"));
+    const nombre = `simulaciones_${(F.n.replace(/[^A-Za-z0-9_]+/g, "") || "jugador")}.png`;
+    const file = new File([blob], nombre, {type: "image/png"});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], title: document.title}); } catch (e) {}
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+  } finally {
+    b.disabled = false; b.textContent = "Descargar mi tarjeta";
+  }
+}
+async function vista() {
+  const c = await tarjeta();
+  $("#ficha").innerHTML = `<img class="vista" alt="Tarjeta de ${esc(F.n)}" src="${c.toDataURL("image/png")}">`;
 }
 
 async function comparte() {
