@@ -86,6 +86,7 @@ footer{color:var(--tinta3);font-size:13.5px;margin-top:28px;text-align:center}
 .pase-premio.puesto{border-color:#6fd3ff}
 .pase-premio img{width:100%;height:58px;object-fit:contain;display:block}
 .pase-premio code{display:block;font:700 12px/1.3 ui-monospace,Consolas,monospace;color:#9fe8ff;margin-top:2px}
+.pase-premio code{cursor:pointer}.pase-premio code:hover{text-decoration:underline}
 .pase-premio small{display:block;color:var(--tinta3);font-size:11px}
 .pase-ej{color:#d9c6ff;border:1px solid #9b6bff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;display:inline-block;margin:6px 6px 0 0}
 footer a{color:var(--tinta2)}
@@ -173,7 +174,7 @@ function pinta(f) {
       ${(f.pv || []).length ? `<span class="pase-ej">Veterano del Ejército · ${f.pv.map(t => "T" + esc(t)).join(", ")}</span>` : ""}
       ${(f.pi || []).map(i => `<span class="pase-ej">Insignia T${esc(parseInt(i))}${String(i).endsWith("e") ? " del Ejército" : ""}</span>`).join("")}
       ${(f.pc || []).length ? `<h3 class="sub" style="margin:14px 0 0">Lo que has conseguido (${f.pc.length})</h3>
-        <p class="sub" style="margin:2px 0 0">Para ponerte uno, escribe su palabra en el chat del directo (<b>!lleva normal</b> vuelve a lo mejor).</p>
+        <p class="sub" style="margin:2px 0 0">Para ponerte uno, toca su comando y se copia: pégalo en el chat del directo (<b>!lleva normal</b> vuelve a lo mejor).</p>
         <div class="pase-premios">${f.pc.map(([t, id, n, k, e]) => { const puesto = (f.pw || []).includes(t + ":" + id);
           return `<div class="pase-premio${e ? " ej" : ""}${puesto ? " puesto" : ""}"><img src="../pase/premios/T${esc(t)}/${esc(id)}.png" alt="" loading="lazy">
             ${esc(n)}${k ? `<code>!lleva ${esc(k)}</code>` : ""}<small>T${esc(t)}${e ? " · Ejército" : ""}${puesto ? " · lo llevas" : ""}</small></div>`; }).join("")}</div>` : ""}
@@ -347,5 +348,25 @@ async function carga() {
 }
 carga();
 setInterval(() => { if (!document.hidden) carga(); }, 5 * 60000);
+</script>
+<script>
+// Clic (o toque) en un comando del chat, como «!lleva copo», y se copia para pegarlo en el chat del directo.
+document.addEventListener("click", async (ev) => {
+  const c = ev.target.closest("code");
+  if (!c || c.dataset.ok) return;
+  const txt = c.textContent.trim();
+  if (!txt.startsWith("!") || !txt.includes(" ")) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    const t = document.createElement("textarea");
+    t.value = txt; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    t.remove();
+  }
+  if (!ok) return;
+  c.dataset.ok = "1"; c.textContent = "¡Copiado!";
+  setTimeout(() => { c.textContent = txt; delete c.dataset.ok; }, 1300);
+});
 </script>
 </body></html>
