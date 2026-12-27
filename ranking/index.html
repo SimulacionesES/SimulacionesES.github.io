@@ -36,6 +36,8 @@ header a{color:var(--tinta2)}
 nav.pestanas{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--fondo);padding:8px 0;margin-bottom:6px}
 nav.pestanas button,.chips button{font:inherit;color:var(--tinta2);background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;
   padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
+nav.pestanas a.pase-tab{color:var(--tinta);background:var(--tarjeta);border:1px solid #9b6bff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;text-decoration:none}
+nav.pestanas a.pase-tab[hidden]{display:none}
 nav.pestanas button[aria-selected=true],.chips button[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
 nav.pestanas button:focus-visible,.chips button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 section[hidden]{display:none}
@@ -154,6 +156,7 @@ footer a{color:var(--tinta2)}
   <button role="tab" aria-selected="true" aria-controls="s-jugadores" id="t-jugadores">Jugadores</button>
   <button role="tab" aria-selected="false" aria-controls="s-paises" id="t-paises">Países</button>
   <button role="tab" aria-selected="false" aria-controls="s-juegos" id="t-juegos">Juegos</button>
+  <a class="pase-tab" id="t-pase" href="pase/" hidden>Pase</a>
 </nav>
 
 <section id="s-jugadores" role="tabpanel" aria-labelledby="t-jugadores">
@@ -413,6 +416,7 @@ async function carga() {
   try {
     const r = await fetch("datos.json?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
     D = await r.json();
+    document.getElementById("t-pase").hidden = D.pase !== true;   // PASE DE TEMPORADA (apagado hasta que llegue true)
   } catch (e) {
     $("#hora").textContent = "no se han podido cargar los datos";
     return;
