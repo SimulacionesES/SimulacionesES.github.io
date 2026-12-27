@@ -101,7 +101,9 @@ aside.lado{display:none}
   .marco{display:grid;grid-template-columns:250px minmax(0,720px) 250px;gap:22px;justify-content:center;padding:0 16px}
   aside.lado{display:block;position:sticky;top:16px;align-self:start;margin-top:20px;max-height:calc(100vh - 32px);overflow:auto}
   #muro-movil{display:none!important}
+  body.sin-muro .marco{display:block}
 }
+body.sin-muro aside.lado,body.sin-muro #muro-movil{display:none!important}   /* membresías aún sin aprobar */
 .muro{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:14px;position:relative;overflow:hidden}
 .muro::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
 .muro h2{font-size:16px;margin:4px 0 2px}
@@ -125,7 +127,7 @@ footer{color:var(--tinta3);font-size:13.5px;margin-top:28px;text-align:center}
 footer a{color:var(--tinta2)}
 .cargando{color:var(--tinta2);text-align:center;padding:40px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><div class="marco">
+</style></head><body class="sin-muro"><div class="marco">
 <aside class="lado" id="lado-izq" aria-label="Miembros del canal"></aside>
 <main>
 <header>
@@ -202,7 +204,7 @@ footer a{color:var(--tinta2)}
 const N = new Intl.NumberFormat("es-ES");
 const $ = s => document.querySelector(s);
 let D = null;
-const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"]};
+const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"], zombis: ["zombis", "zombi"]};
 
 function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
 function pais(iso) { return (D && D.nombres[iso]) || iso || ""; }
@@ -333,12 +335,14 @@ function cajaMuro(tipo, lista, tope) {
   const items = lista.slice(0, tope).map(e => `<li><b>${esc(e.n)}</b>${miembros ? `<small>${meses(e.m)}</small>` : ""}</li>`).join("");
   const resto = lista.length > tope ? `<p class="y">y ${N.format(lista.length - tope)} más</p>` : "";
   return `<div class="muro"><h2 class="titulo">${miembros ? "Miembros del canal" : "Gracias por los Super Chats"}</h2>
-    <p class="sub">${miembros ? "Salen aquí para darles las gracias. En los juegos no ganan nada." : "Últimos 30 días. ¡Mil gracias!"}</p>
+    <p class="sub">${miembros ? "¡Gracias por apoyar el canal!" : "Últimos 30 días. ¡Mil gracias!"}</p>
     ${lista.length ? `<ul>${items}</ul>${resto}` : `<p class="vacio">${miembros ? "¡Sé el primero! Hazte miembro y tu nombre sale aquí." : "Aún no hay ninguno este mes."}</p>`}
     ${miembros ? `<a class="boton" href="${UNIRSE}">Hazte miembro</a>` : ""}</div>`;
 }
 function muroPinta() {
-  const M = D.muro || {miembros: [], superchats: []};
+  document.body.classList.toggle("sin-muro", !D.muro);   // apagado hasta que aprueben las membresías
+  if (!D.muro) return;
+  const M = D.muro;
   $("#lado-izq").innerHTML = cajaMuro("miembros", M.miembros, 40);
   $("#lado-der").innerHTML = cajaMuro("superchats", M.superchats, 40);
   // En el móvil, vacío, solo una línea: que no empuje el ranking hacia abajo

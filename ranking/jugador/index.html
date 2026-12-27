@@ -87,7 +87,7 @@ footer a{color:var(--tinta2)}
 const N = new Intl.NumberFormat("es-ES");
 const $ = s => document.querySelector(s);
 const ID = (new URLSearchParams(location.search).get("id") || "").toLowerCase();
-const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"]};
+const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"], zombis: ["zombis", "zombi"]};
 let D = null;
 
 function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
