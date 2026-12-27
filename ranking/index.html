@@ -189,7 +189,7 @@ footer a{color:var(--tinta2)}
 </section>
 
 <footer>
-  <p>Solo salen quienes han jugado en los últimos 30 días, con el nombre que se ve en el directo.<br>
+  <p>Cuenta el último mes: si pasas 30 días sin jugar, sales de la lista. Sale el mismo nombre que ves en el directo.<br>
   ¿No quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y te quitamos.
   · <a href="../privacidad/#es">Privacidad</a></p>
   <p>Sin apuestas, sin premios y sin compras: solo por diversión.</p>
@@ -319,7 +319,7 @@ function juegos() {
     return `<details class="juego" data-id="${esc(j.id)}"${(primera ? k === 0 : abiertos.has(j.id)) ? " open" : ""}><summary><div class="t"><h3 class="titulo">${esc(j.titulo)}</h3><p>${esc(j.sub)}</p></div></summary>
       <div class="dentro"><div class="datos">${datos.join("")}</div>
       ${top.length ? `<h4>Mejores jugadores</h4><ol class="rk">${top.map((f, i) =>
-        fila(i + 1, f.iso, f.n, j.cuenta === "pepitas" ? pais(f.iso) : `${pais(f.iso)} · ${plural(f.w, "victoria", "victorias")}`, f.v, f.v === 1 ? uno : varios, max, f.id)).join("")}</ol>` : ""}
+        fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.w, "victoria", "victorias")}`, f.v, f.v === 1 ? uno : varios, max, f.id)).join("")}</ol>` : ""}
       ${j.paises.length ? `<h4>Países que más ganan</h4><ol class="rk">${j.paises.slice(0, 8).map((p, i) =>
         fila(i + 1, p.iso, pais(p.iso), "", p.v, p.v === 1 ? "victoria" : "victorias", maxP)).join("")}</ol>` : ""}
       </div></details>`;

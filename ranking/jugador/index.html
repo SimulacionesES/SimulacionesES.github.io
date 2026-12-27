@@ -76,7 +76,7 @@ footer a{color:var(--tinta2)}
 </div>
 <div id="ficha"><p class="aviso">Cargando…</p></div>
 <footer>
-  <p>Cifras de los últimos 30 días, con el nombre que se ve en el directo. Se actualiza cada pocos minutos.<br>
+  <p>Cuenta el último mes: si pasas 30 días sin jugar, esta página desaparece. Se actualiza cada pocos minutos.<br>
   ¿Es tu página y no quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y la quitamos.
   · <a href="../../privacidad/#es">Privacidad</a></p>
   <p>Sin apuestas, sin premios y sin compras: solo por diversión.</p>
@@ -117,7 +117,7 @@ function pinta(f) {
                  : `<span class="puesto no">${j.cuenta === "pepitas" ? "Sin pepitas esta semana" : "Sin puesto"}</span>`;
     const pie = p === 1 ? "¡Va primero en este juego!" : lider > 0 && v < lider ? `El primero lleva ${N.format(lider)}` : "";
     return `<div class="jg"><div class="cab"><div><h3 class="titulo">${esc(j.titulo)}</h3><p>${p ? `Puesto ${N.format(p)} de ${N.format(j.clasificados || j.jugadores)}` : esc(j.sub)}</p></div>${pz}</div>
-      <div class="num"><span><b>${N.format(v)}</b> ${v === 1 ? uno : varios}</span>${j.cuenta === "pepitas" ? "" : `<span><b>${N.format(w)}</b> ${w === 1 ? "victoria" : "victorias"}</span>`}</div>
+      <div class="num"><span><b>${N.format(v)}</b> ${v === 1 ? uno : varios}</span><span><b>${N.format(w)}</b> ${w === 1 ? "victoria" : "victorias"}</span></div>
       ${lider > 0 ? `<div class="pista" role="img" aria-label="${ancho} % de lo que lleva el primero"><i style="width:${ancho}%"></i></div>` : ""}
       ${pie ? `<p class="lider">${pie}</p>` : ""}</div>`;
   }).join("");
