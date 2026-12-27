@@ -33,7 +33,10 @@ header a{color:var(--tinta2)}
 .cifra small{color:var(--tinta2);font-size:13px}
 .juega{display:block;text-align:center;background:var(--grad);color:#1b1533;border-radius:14px;padding:11px;margin:0 0 18px;
   font-family:Rubik,system-ui,sans-serif;font-weight:800;text-decoration:none;text-transform:uppercase;font-size:16px}
-nav.pestanas{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--fondo);padding:8px 0;margin-bottom:6px}
+nav.pestanas{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--fondo);padding:8px 0;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
+nav.pestanas::-webkit-scrollbar{display:none}
+nav.pestanas>*{flex:none;white-space:nowrap}
+@media(max-width:419px){nav.pestanas{gap:5px}nav.pestanas button,nav.pestanas a.pase-tab{padding:7px 11px!important;font-size:14px!important}}
 nav.pestanas button,.chips button{font:inherit;color:var(--tinta2);background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;
   padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
 nav.pestanas a.pase-tab{color:var(--tinta);background:var(--tarjeta);border:1px solid #9b6bff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;text-decoration:none}
@@ -97,6 +100,14 @@ details.juego[open] summary::after{transform:rotate(180deg)}
 .podio span{display:flex;align-items:center;gap:5px;min-width:0}
 .podio img{width:24px;height:16px;border-radius:3px;object-fit:cover}
 .reparto{color:var(--tinta3);font-size:12.5px}
+.cmds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cmds li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 12px;align-items:baseline;background:var(--tarjeta2);border-radius:12px;padding:9px 12px;font-size:14.5px}
+.cmds li>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cmds kbd img{width:21px;height:14px;border-radius:2px;object-fit:cover;vertical-align:-2px}
+.cmds kbd{font:inherit;font-weight:700;color:var(--tinta);background:rgba(255,255,255,.08);border:1px solid var(--borde);border-radius:8px;padding:1px 7px;white-space:nowrap}
+.cmds span{color:var(--tinta2)}
+a.enlace{color:var(--tinta);text-decoration:underline;text-underline-offset:2px}
+@media(max-width:559px){.cmds li{grid-template-columns:1fr}}
 .fl{font-weight:700;margin-right:5px;font-variant-numeric:tabular-nums}
 .fl.sube{color:#6ff0c4}.fl.baja{color:#ff8fa3}.fl.nuevo{color:var(--oro);font-size:11px;letter-spacing:.04em}
 .destacado{position:relative;overflow:hidden}
@@ -156,6 +167,7 @@ footer a{color:var(--tinta2)}
   <button role="tab" aria-selected="true" aria-controls="s-jugadores" id="t-jugadores">Jugadores</button>
   <button role="tab" aria-selected="false" aria-controls="s-paises" id="t-paises">Países</button>
   <button role="tab" aria-selected="false" aria-controls="s-juegos" id="t-juegos">Juegos</button>
+  <button role="tab" aria-selected="false" aria-controls="s-comandos" id="t-comandos">Cómo jugar</button>
   <a class="pase-tab" id="t-pase" href="pase/" hidden>Pase</a>
 </nav>
 
@@ -204,6 +216,10 @@ footer a{color:var(--tinta2)}
 
 <section id="s-juegos" role="tabpanel" aria-labelledby="t-juegos" hidden>
   <div id="juegos"></div>
+</section>
+
+<section id="s-comandos" role="tabpanel" aria-labelledby="t-comandos" hidden>
+  <div id="comandos"></div>
 </section>
 
 <footer>
@@ -393,6 +409,58 @@ function muroPinta() {
     : `<div class="muro compacto"><p><b>Miembros del canal:</b> ¡sé el primero en salir aquí!</p><a class="boton" href="${UNIRSE}">Hazte miembro</a></div>`;
 }
 
+// «Cómo jugar»: lo que se puede escribir en el chat del directo, sacado de los carteles de reglas de cada juego
+// (godot/directo/juegos/*.gd, reglas()) y de cómo lee el chat directo.py. Solo salen los juegos que ya están en la web.
+const CMD_TODOS = [
+  ["Perú  ·  [PER]", "Escribe tu país (o su bandera) y juegas con él."],
+  ["cambio a Chile", "Te cambias de país (también «soy de Chile»). Otro país a secas no te cambia."],
+  ["soy Ana", "Sale tu nombre en pantalla (también «me llamo Ana»). Si no, sale tu @ recortado."],
+  ["1  ·  2  ·  3", "Al acabar un juego, vota el siguiente con su número o su nombre."],
+];
+const CMD_JUEGO = {
+  guerra: [["Perú", "Cada mensaje gana terreno para tu país."], ["ataca a Chile", "Vas a por ese país."]],
+  carrera: [["Perú", "Tu bola corre: cada mensaje es un ¡TURBO!"], ["5 mensajes tuyos", "¡Un poder para tu bola!"],
+    ["trampa", "Pones una trampa delante del 1.º (o «trampa a Chile», delante de esa bola). Cuando tu país llega, cada mensaje tuyo es una trampa."]],
+  caza: [["Perú", "Pon tu país una vez y cada mensaje pega al monstruo."], ["CURA", "Escudo y vida."],
+    ["COLA  ·  CUERNO  ·  ALA  ·  PATA  ·  DIENTE", "Le rompes esa parte al monstruo."]],
+  zombis: [["Perú", "Matas zombis (+250 si acabas en pie)."], ["a Chile", "Le bajas la vida a ese país (y no matas zombis)."],
+    ["ayuda Chile", "Tus disparos van a sus zombis."]],
+  robo: [["Perú", "Coges 2 pepitas del montón (se acaba)."], ["roba a Brasil", "Le quitas oro a su saco."],
+    ["si te roban…", "Róbale tú enseguida: ¡venganza ×2, ×3!"]],
+  asedio: [["Perú", "Cada mensaje, un disparo. Que no rompan la muralla y aguanta los días."]],
+  asedio_fotos: [["lo que sea", "Sale tu bola con tu foto; cada mensaje, un disparo."]],
+};
+const GUERRAS = ["guerra", "mundo", "europa", "africa"];       // los mapas de la guerra se juegan igual
+
+function filaCmd([c, t]) {
+  const k = x => /^\[[A-Z]{3}\]$/.test(x)        // [PER]: la bandera (el emoji sale como «PE» en Windows)
+    ? `<kbd><img src="banderas/${x.slice(1, 4)}.png" alt="bandera de ${esc(pais(x.slice(1, 4)))}"></kbd>` : `<kbd>${esc(x)}</kbd>`;
+  return `<li><div>${c.split("  ·  ").map(k).join("")}</div><span>${esc(t)}</span></li>`;
+}
+
+function comandos() {
+  const ord = D.comandos || [];                    // las órdenes con «!» encendidas (COMANDOS_CHAT en web_ranking.py)
+  let html = ord.length ? `<div class="bloque destacado"><h2 class="titulo">Comandos del chat</h2>
+    <p class="sub">Escríbelos tal cual en el chat del directo.</p>
+    <ul class="cmds">${ord.map(o => filaCmd([o.c, o.t])).join("")}</ul></div>` : "";
+  html += `<div class="bloque"><h2 class="titulo">En todos los juegos</h2>
+    <p class="sub">Escribe en el chat del directo de <a class="enlace" href="https://www.youtube.com/@SimulacionesES/live">@SimulacionesES</a>. No hace falta nada más.</p>
+    <ul class="cmds">${CMD_TODOS.map(filaCmd).join("")}</ul></div>`;
+  const guerras = D.juegos.filter(j => GUERRAS.includes(j.id));
+  let puesta = false;
+  for (const j of D.juegos) {
+    const g = GUERRAS.includes(j.id);
+    if (g && puesta) continue;
+    const lista = CMD_JUEGO[g ? "guerra" : j.id];
+    if (!lista) continue;
+    const titulo = g ? guerras.map(x => x.titulo).join(" · ") : j.titulo;
+    html += `<div class="bloque"><h2 class="titulo">${esc(titulo)}</h2><p class="sub">${esc(g ? "Todos los mapas de la guerra se juegan igual." : j.sub)}</p>
+      <ul class="cmds">${lista.map(filaCmd).join("")}</ul></div>`;
+    puesta = puesta || g;
+  }
+  $("#comandos").innerHTML = html;
+}
+
 function pestana(id) {
   document.querySelectorAll("nav.pestanas button").forEach(b => {
     const si = b.id === "t-" + id;
@@ -424,10 +492,10 @@ async function carga() {
     return;
   }
   $("#hora").textContent = hace(D.actualizado);
-  cifras(); muroPinta(); jugadores(); paises(); juegos(); buscar();
+  cifras(); muroPinta(); jugadores(); paises(); juegos(); comandos(); buscar();
 }
 const ini = location.hash.slice(1);
-if (["jugadores", "paises", "juegos"].includes(ini)) pestana(ini);
+if (["jugadores", "paises", "juegos", "comandos"].includes(ini)) pestana(ini);
 carga();
 setInterval(carga, 5 * 60000);
 </script>
