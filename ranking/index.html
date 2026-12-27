@@ -334,7 +334,7 @@ function cajaMuro(tipo, lista, tope) {
   const miembros = tipo === "miembros";
   const items = lista.slice(0, tope).map(e => `<li><b>${esc(e.n)}</b>${miembros ? `<small>${meses(e.m)}</small>` : ""}</li>`).join("");
   const resto = lista.length > tope ? `<p class="y">y ${N.format(lista.length - tope)} más</p>` : "";
-  return `<div class="muro"><h2 class="titulo">${miembros ? "Miembros del canal" : "Gracias por los Super Chats"}</h2>
+  return `<div class="muro"><h2 class="titulo">${miembros ? "Miembros del canal" : "Gracias por los Super Chats y regalos"}</h2>
     <p class="sub">${miembros ? "¡Gracias por apoyar el canal!" : "Últimos 30 días. ¡Mil gracias!"}</p>
     ${lista.length ? `<ul>${items}</ul>${resto}` : `<p class="vacio">${miembros ? "¡Sé el primero! Hazte miembro y tu nombre sale aquí." : "Aún no hay ninguno este mes."}</p>`}
     ${miembros ? `<a class="boton" href="${UNIRSE}">Hazte miembro</a>` : ""}</div>`;
