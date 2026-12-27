@@ -210,7 +210,7 @@ footer a{color:var(--tinta2)}
   <p>Cuenta el último mes: si pasas 30 días sin jugar, sales de la lista. Sale el mismo nombre que ves en el directo.<br>
   ¿No quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y te quitamos.
   · <a href="../privacidad/#es">Privacidad</a></p>
-  <p>Sin apuestas, sin premios y sin compras: solo por diversión.</p>
+  <p id="pie-premios">Sin apuestas, sin premios y sin compras: solo por diversión.</p>
 </footer>
 </main>
 <aside class="lado" id="lado-der" aria-label="Super Chats"></aside>
@@ -416,6 +416,8 @@ async function carga() {
   try {
     const r = await fetch("datos.json?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
     D = await r.json();
+    if (D.pase === true) document.getElementById("pie-premios").textContent =      // con el pase: premios de adorno
+      "Sin apuestas ni compras: los premios del pase son solo de adorno y no valen dinero.";
     document.getElementById("t-pase").hidden = D.pase !== true;   // PASE DE TEMPORADA (apagado hasta que llegue true)
   } catch (e) {
     $("#hora").textContent = "no se han podido cargar los datos";

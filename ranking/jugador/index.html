@@ -94,7 +94,7 @@ footer a{color:var(--tinta2)}
   <p>Cuenta el último mes: si pasas 30 días sin jugar, esta página desaparece. Se actualiza cada pocos minutos.<br>
   ¿Es tu página y no quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y la quitamos.
   · <a href="../../privacidad/#es">Privacidad</a></p>
-  <p>Sin apuestas, sin premios y sin compras: solo por diversión.</p>
+  <p id="pie-premios">Sin apuestas, sin premios y sin compras: solo por diversión.</p>
 </footer>
 </main>
 <script>
@@ -324,6 +324,8 @@ async function carga() {
   try {
     const [rd, rj] = await Promise.all([fetch("../datos.json?t=" + t, {cache: "no-store"}), fetch(`../j/${ID.slice(0, 2)}.json?t=${t}`, {cache: "no-store"})]);
     D = await rd.json();
+    if (D.pase === true) document.getElementById("pie-premios").textContent =      // con el pase: premios de adorno
+      "Sin apuestas ni compras: los premios del pase son solo de adorno y no valen dinero.";
     const fichas = rj.ok ? await rj.json() : {};
     if (!fichas[ID]) {
       aviso("No encontramos a este jugador", 'Puede que lleve más de 30 días sin jugar. Busca tu nombre en el <a href="../">ranking</a>.');
