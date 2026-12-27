@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranking de los directos · Simulaciones</title>
+<meta name="description" content="Quién ha ganado más, quién escribe más y qué país manda en los directos de Simulaciones, donde juega el chat.">
+<meta property="og:title" content="Ranking de los directos de Simulaciones">
+<meta property="og:description" content="¿Sales en el ranking? Escribe tu país en el chat del directo y juega.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Rubik;src:url(rubik800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+  --fondo:#1b1533;--tarjeta:#251d45;--tarjeta2:#2e2554;--borde:#3a3066;
+  --tinta:#f4f1ff;--tinta2:#b9b1d9;--tinta3:#8c84ad;
+  --barra:#4fd6c8;--oro:#ffd23f;--plata:#d5d9e6;--bronce:#e39a5c;
+  --grad:linear-gradient(90deg,#f07ad8,#a97cff 35%,#5cc8ff 70%,#6ff0c4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 14px 60px}
+.titulo{font-family:Rubik,system-ui,sans-serif;font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+header{display:flex;gap:14px;align-items:center;margin:4px 0 18px}
+header img{width:64px;height:64px;border-radius:16px;flex:none}
+header h1{font-size:26px;line-height:1.05;margin:0}
+header h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:4px 0 0;color:var(--tinta2);font-size:14px}
+header a{color:var(--tinta2)}
+.cifras{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+@media(min-width:560px){.cifras{grid-template-columns:repeat(4,1fr)}}
+.cifra{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:10px 12px}
+.cifra b{display:block;font-family:Rubik,system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cifra small{color:var(--tinta2);font-size:13px}
+.juega{display:block;text-align:center;background:var(--grad);color:#1b1533;border-radius:14px;padding:11px;margin:0 0 18px;
+  font-family:Rubik,system-ui,sans-serif;font-weight:800;text-decoration:none;text-transform:uppercase;font-size:16px}
+nav.pestanas{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--fondo);padding:8px 0;margin-bottom:6px}
+nav.pestanas button,.chips button{font:inherit;color:var(--tinta2);background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;
+  padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
+nav.pestanas button[aria-selected=true],.chips button[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+nav.pestanas button:focus-visible,.chips button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+section[hidden]{display:none}
+.bloque{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:14px;margin:12px 0}
+.bloque h2{font-size:19px;margin:0 0 2px}
+.bloque .sub{color:var(--tinta2);font-size:14px;margin:0 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{padding:6px 12px;font-size:14px}
+ol.rk{list-style:none;margin:0;padding:0}
+ol.rk li{display:grid;grid-template-columns:30px 30px 1fr auto;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--borde);position:relative}
+ol.rk li:first-child{border-top:0}
+.pos{font-family:Rubik,system-ui,sans-serif;font-weight:800;color:var(--tinta3);text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.p1 .pos{color:var(--oro)}.p2 .pos{color:var(--plata)}.p3 .pos{color:var(--bronce)}
+.p1 .pos::before{content:"🥇"}.p2 .pos::before{content:"🥈"}.p3 .pos::before{content:"🥉"}
+.p1 .pos span,.p2 .pos span,.p3 .pos span{display:none}
+.band{width:30px;height:20px;border-radius:4px;object-fit:cover;background:var(--tarjeta2);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.nom{min-width:0}
+.nom b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nom small{display:block;color:var(--tinta3);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barra{height:4px;border-radius:0 4px 4px 0;background:var(--barra);margin-top:4px;min-width:2px}
+.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.val small{display:block;color:var(--tinta3);font-weight:500;font-size:12px}
+.mas{display:block;width:100%;margin-top:8px;font:inherit;font-weight:600;color:var(--tinta2);background:transparent;border:1px dashed var(--borde);
+  border-radius:12px;padding:8px;cursor:pointer}
+.buscar{display:flex;gap:8px;margin:0 0 4px}
+.buscar input{flex:1;min-width:0;font:inherit;color:var(--tinta);background:var(--tarjeta2);border:1px solid var(--borde);border-radius:12px;padding:10px 12px}
+.buscar input::placeholder{color:var(--tinta3)}
+#resultado{margin-top:8px}
+#resultado .nada{color:var(--tinta2);font-size:14px;margin:6px 2px}
+details.juego{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;margin:10px 0;overflow:hidden}
+details.juego summary{list-style:none;cursor:pointer;padding:14px;display:flex;gap:10px;align-items:center}
+details.juego summary::-webkit-details-marker{display:none}
+details.juego summary .t{flex:1;min-width:0}
+details.juego summary h3{font-size:17px;margin:0}
+details.juego summary p{margin:2px 0 0;color:var(--tinta2);font-size:13.5px}
+details.juego summary::after{content:"▾";color:var(--tinta2);font-size:18px;transition:transform .15s}
+details.juego[open] summary::after{transform:rotate(180deg)}
+.dentro{padding:0 14px 14px}
+.dentro h4{margin:14px 0 4px;font-size:14px;color:var(--tinta2);font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.datos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.dato{background:var(--tarjeta2);border-radius:10px;padding:6px 10px;font-size:13.5px;color:var(--tinta2);display:flex;gap:6px;align-items:center}
+.dato b{color:var(--tinta)}
+.dato img{width:21px;height:14px;border-radius:2px;object-fit:cover}
+.podios{display:grid;gap:6px}
+.podio{display:flex;align-items:center;gap:8px;background:var(--tarjeta2);border-radius:12px;padding:8px 10px;font-size:14px}
+.podio .sem{color:var(--tinta2);width:74px;flex:none;font-variant-numeric:tabular-nums}
+.podio span{display:flex;align-items:center;gap:5px;min-width:0}
+.podio img{width:24px;height:16px;border-radius:3px;object-fit:cover}
+.reparto{color:var(--tinta3);font-size:12.5px}
+.marco{display:block}
+aside.lado{display:none}
+@media(min-width:1180px){
+  .marco{display:grid;grid-template-columns:250px minmax(0,720px) 250px;gap:22px;justify-content:center;padding:0 16px}
+  aside.lado{display:block;position:sticky;top:16px;align-self:start;margin-top:20px;max-height:calc(100vh - 32px);overflow:auto}
+  #muro-movil{display:none!important}
+}
+.muro{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:14px;position:relative;overflow:hidden}
+.muro::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+.muro h2{font-size:16px;margin:4px 0 2px}
+.muro .sub{color:var(--tinta2);font-size:13px;margin:0 0 10px}
+.muro ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.muro li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--tarjeta2);border-radius:10px;padding:6px 9px;font-size:14px}
+.muro li b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.muro li small{flex:none;color:#1b1533;background:var(--oro);border-radius:999px;padding:1px 7px;font-weight:700;font-size:11.5px}
+.muro .vacio{color:var(--tinta2);font-size:13.5px;margin:4px 0 8px}
+.muro .y{color:var(--tinta3);font-size:12.5px;margin:6px 2px 0}
+.boton{display:block;text-align:center;margin-top:10px;background:var(--tinta);color:var(--fondo);border-radius:12px;padding:9px;
+  font-family:Rubik,system-ui,sans-serif;font-weight:800;text-decoration:none;text-transform:uppercase;font-size:14px}
+#muro-movil{display:grid;gap:10px;margin:0 0 18px}
+#muro-movil ul{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#muro-movil li{flex:none}
+footer{color:var(--tinta3);font-size:13.5px;margin-top:28px;text-align:center}
+footer a{color:var(--tinta2)}
+.cargando{color:var(--tinta2);text-align:center;padding:40px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="marco">
+<aside class="lado" id="lado-izq" aria-label="Miembros del canal"></aside>
+<main>
+<header>
+  <img src="logo.png" alt="Logo de Simulaciones">
+  <div>
+    <h1 class="titulo">Ranking de los <span>directos</span></h1>
+    <p>Donde juega el chat de <a href="https://www.youtube.com/@SimulacionesES">@SimulacionesES</a> · <span id="hora">cargando…</span></p>
+  </div>
+</header>
+
+<div class="cifras" id="cifras"></div>
+<a class="juega" href="https://www.youtube.com/@SimulacionesES/live">¡Escribe tu país en el directo y juega!</a>
+<div id="muro-movil"></div>
+
+<nav class="pestanas" role="tablist" aria-label="Secciones">
+  <button role="tab" aria-selected="true" aria-controls="s-jugadores" id="t-jugadores">Jugadores</button>
+  <button role="tab" aria-selected="false" aria-controls="s-paises" id="t-paises">Países</button>
+  <button role="tab" aria-selected="false" aria-controls="s-juegos" id="t-juegos">Juegos</button>
+</nav>
+
+<section id="s-jugadores" role="tabpanel" aria-labelledby="t-jugadores">
+  <div class="bloque">
+    <h2 class="titulo">¿Sales tú?</h2>
+    <p class="sub">Busca tu nombre tal como sale en pantalla.</p>
+    <div class="buscar"><input id="q" type="search" placeholder="@tu_nombre" autocomplete="off" aria-label="Buscar tu nombre"></div>
+    <div id="resultado"></div>
+  </div>
+  <div class="bloque">
+    <h2 class="titulo">Los mejores jugadores</h2>
+    <p class="sub">Todos los juegos juntos, últimos 30 días.</p>
+    <div class="chips" role="group" aria-label="Ordenar por">
+      <button aria-pressed="true" data-orden="mensajes">Más mensajes</button>
+      <button aria-pressed="false" data-orden="victorias">Más victorias</button>
+    </div>
+    <ol class="rk" id="rk-jugadores"></ol>
+    <button class="mas" id="mas-jugadores">Ver los 50 primeros</button>
+  </div>
+</section>
+
+<section id="s-paises" role="tabpanel" aria-labelledby="t-paises" hidden>
+  <div class="bloque">
+    <h2 class="titulo">Liga de la semana</h2>
+    <p class="sub" id="liga-sub">Puntos de todos los juegos de esta semana.</p>
+    <ol class="rk" id="rk-liga"></ol>
+  </div>
+  <div class="bloque" id="b-podios">
+    <h2 class="titulo">Campeones de otras semanas</h2>
+    <p class="sub">El podio con el que acabó cada semana.</p>
+    <div class="podios" id="podios"></div>
+  </div>
+  <div class="bloque">
+    <h2 class="titulo">Países con más victorias</h2>
+    <p class="sub">Partidas ganadas en todos los juegos.</p>
+    <ol class="rk" id="rk-paises"></ol>
+    <button class="mas" id="mas-paises">Ver los 30 primeros</button>
+  </div>
+</section>
+
+<section id="s-juegos" role="tabpanel" aria-labelledby="t-juegos" hidden>
+  <div id="juegos"></div>
+</section>
+
+<footer>
+  <p>Solo salen quienes han jugado en los últimos 30 días, con el nombre que se ve en el directo.<br>
+  ¿No quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y te quitamos.
+  · <a href="../privacidad/#es">Privacidad</a></p>
+  <p>Sin apuestas, sin premios y sin compras: solo por diversión.</p>
+</footer>
+</main>
+<aside class="lado" id="lado-der" aria-label="Super Chats"></aside>
+</div>
+<script>
+"use strict";
+const N = new Intl.NumberFormat("es-ES");
+const $ = s => document.querySelector(s);
+let D = null;
+const QUE = {mensajes: ["mensajes", "mensaje"], dano: ["de daño", "de daño"], pepitas: ["pepitas esta semana", "pepita esta semana"]};
+
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
+function pais(iso) { return (D && D.nombres[iso]) || iso || ""; }
+function band(iso, cls) {
+  if (!iso) return `<span class="${cls || "band"}"></span>`;
+  return `<img class="${cls || "band"}" src="banderas/${esc(iso)}.png" alt="${esc(pais(iso))}" loading="lazy" onerror="this.style.visibility='hidden'">`;
+}
+function plural(n, uno, varios) { return N.format(n) + " " + (n === 1 ? uno : varios); }
+
+function fila(pos, iso, nombre, sub, valor, valorSub, max) {
+  const ancho = max > 0 ? Math.max(1, Math.round(100 * valor / max)) : 0;
+  const cls = pos <= 3 ? ` class="p${pos}"` : "";
+  return `<li${cls}><div class="pos"><span>${pos}</span></div>${band(iso)}
+    <div class="nom"><b>${esc(nombre)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}<div class="barra" style="width:${ancho}%"></div></div>
+    <div class="val">${N.format(valor)}${valorSub ? `<small>${esc(valorSub)}</small>` : ""}</div></li>`;
+}
+
+function hace(fecha) {
+  const min = Math.round((Date.now() - new Date(fecha).getTime()) / 60000);
+  if (!isFinite(min)) return "";
+  if (min < 2) return "actualizado ahora";
+  if (min < 60) return `actualizado hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `actualizado hace ${h} h`;
+  return "actualizado el " + new Date(fecha).toLocaleDateString("es-ES", {day: "numeric", month: "long"});
+}
+
+function cifras() {
+  const t = D.totales;
+  const c = [[t.jugadores, "jugadores (30 días)"], [t.hoy, "han jugado hoy"], [t.partidas, "partidas jugadas"], [t.mensajes, "mensajes que contaron"]];
+  $("#cifras").innerHTML = c.map(([v, txt]) => `<div class="cifra"><b>${N.format(v)}</b><small>${txt}</small></div>`).join("");
+}
+
+let orden = "mensajes", cuantosJ = 10;
+function jugadores() {
+  const lista = D.jugadores[orden].slice(0, cuantosJ);
+  const k = orden === "mensajes" ? "m" : "w";
+  const max = lista.length ? lista[0][k] : 0;
+  $("#rk-jugadores").innerHTML = lista.map((f, i) => orden === "mensajes"
+    ? fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.w, "victoria", "victorias")}`, f.m, "mensajes", max)
+    : fila(i + 1, f.iso, f.n, `${pais(f.iso)} · ${plural(f.m, "mensaje", "mensajes")}`, f.w, "victorias", max)).join("");
+  $("#mas-jugadores").hidden = cuantosJ >= D.jugadores[orden].length;
+}
+
+function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^@/, "").replace(/…$/, ""); }
+function buscar() {
+  const q = normal($("#q").value.trim());
+  const r = $("#resultado");
+  if (q.length < 2) { r.innerHTML = ""; return; }
+  const hits = [];
+  D.buscar.forEach((f, i) => {
+    const n = normal(f[0]);
+    if (n.includes(q) || (f[0].endsWith("…") && q.startsWith(n))) hits.push([i + 1, f]);
+  });
+  if (!hits.length) {
+    r.innerHTML = `<p class="nada">No sales entre los ${N.format(D.buscar.length)} primeros (hace falta ${plural(D.buscar[D.buscar.length - 1][2], "mensaje", "mensajes")}). ¡Escribe tu país en el próximo directo!</p>`;
+    return;
+  }
+  const max = D.buscar[0][2];
+  r.innerHTML = `<ol class="rk">${hits.slice(0, 8).map(([pos, f]) =>
+    fila(pos, f[1], f[0], `${pais(f[1])} · puesto ${N.format(pos)} · ${plural(f[3], "victoria", "victorias")}`, f[2], "mensajes", max)).join("")}</ol>`
+    + (hits.length > 8 ? `<p class="nada">Y ${hits.length - 8} más: escribe más letras.</p>` : "");
+}
+
+let cuantosP = 10;
+function paises() {
+  const L = D.liga;
+  $("#liga-sub").textContent = `Puntos de todos los juegos de esta semana${L.semana ? " (" + L.semana.replace("-S", ", semana ") + ")" : ""}.`;
+  const maxL = L.puntos.length ? L.puntos[0].v : 0;
+  $("#rk-liga").innerHTML = L.puntos.map((p, i) => fila(i + 1, p.iso, pais(p.iso), "", p.v, "puntos", maxL)).join("");
+  $("#b-podios").hidden = !L.pasadas.length;
+  $("#podios").innerHTML = L.pasadas.map(p => `<div class="podio"><div class="sem">${esc(p.semana.replace(/^\d+-S/, "Semana "))}</div>${
+    p.podio.map((iso, i) => `<span>${["🥇", "🥈", "🥉"][i]}${band(iso, "")}<span>${esc(pais(iso))}</span></span>`).join("")}</div>`).join("");
+  const titulos = Object.fromEntries(D.juegos.map(j => [j.id, j.titulo]));
+  const lista = D.paises.slice(0, cuantosP);
+  const max = lista.length ? lista[0].v : 0;
+  $("#rk-paises").innerHTML = lista.map((p, i) => {
+    const rep = Object.entries(p.j).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, v]) => `${titulos[id] ? titulos[id].toLowerCase() : id} ${v}`).join(" · ");
+    return fila(i + 1, p.iso, pais(p.iso), rep, p.v, "victorias", max);
+  }).join("");
+  $("#mas-paises").hidden = cuantosP >= D.paises.length;
+}
+
+function juegos() {
+  const abiertos = new Set([...document.querySelectorAll("details.juego[open]")].map(d => d.dataset.id));
+  const primera = !document.querySelector("details.juego");
+  $("#juegos").innerHTML = D.juegos.map((j, k) => {
+    const [varios, uno] = QUE[j.cuenta] || QUE.mensajes;
+    const top = j.top.slice(0, 10), max = top.length ? top[0].v : 0;
+    const datos = [];
+    if (j.partidas) datos.push(`<div class="dato"><b>${N.format(j.partidas)}</b> partidas</div>`);
+    datos.push(`<div class="dato"><b>${N.format(j.jugadores)}</b> jugadores</div>`);
+    j.extra.forEach(e => datos.push(`<div class="dato">${esc(e.t)}: ${e.iso ? band(e.iso, "") + "<b>" + esc(pais(e.iso)) + "</b>" : ""}${e.txt ? " <b>" + esc(e.txt) + "</b>" : ""}</div>`));
+    const maxP = j.paises.length ? j.paises[0].v : 0;
+    return `<details class="juego" data-id="${esc(j.id)}"${(primera ? k === 0 : abiertos.has(j.id)) ? " open" : ""}><summary><div class="t"><h3 class="titulo">${esc(j.titulo)}</h3><p>${esc(j.sub)}</p></div></summary>
+      <div class="dentro"><div class="datos">${datos.join("")}</div>
+      ${top.length ? `<h4>Mejores jugadores</h4><ol class="rk">${top.map((f, i) =>
+        fila(i + 1, f.iso, f.n, j.cuenta === "pepitas" ? pais(f.iso) : `${pais(f.iso)} · ${plural(f.w, "victoria", "victorias")}`, f.v, f.v === 1 ? uno : varios, max)).join("")}</ol>` : ""}
+      ${j.paises.length ? `<h4>Países que más ganan</h4><ol class="rk">${j.paises.slice(0, 8).map((p, i) =>
+        fila(i + 1, p.iso, pais(p.iso), "", p.v, p.v === 1 ? "victoria" : "victorias", maxP)).join("")}</ol>` : ""}
+      </div></details>`;
+  }).join("");
+}
+
+const UNIRSE = "https://www.youtube.com/@SimulacionesES/join";
+function meses(m) { return m >= 12 ? plural(Math.floor(m / 12), "año", "años") : m > 0 ? plural(m, "mes", "meses") : "nuevo"; }
+function cajaMuro(tipo, lista, tope) {
+  const miembros = tipo === "miembros";
+  const items = lista.slice(0, tope).map(e => `<li><b>${esc(e.n)}</b>${miembros ? `<small>${meses(e.m)}</small>` : ""}</li>`).join("");
+  const resto = lista.length > tope ? `<p class="y">y ${N.format(lista.length - tope)} más</p>` : "";
+  return `<div class="muro"><h2 class="titulo">${miembros ? "Miembros del canal" : "Gracias por los Super Chats"}</h2>
+    <p class="sub">${miembros ? "Salen aquí para darles las gracias. En los juegos no ganan nada." : "Últimos 30 días. ¡Mil gracias!"}</p>
+    ${lista.length ? `<ul>${items}</ul>${resto}` : `<p class="vacio">${miembros ? "¡Sé el primero! Hazte miembro y tu nombre sale aquí." : "Aún no hay ninguno este mes."}</p>`}
+    ${miembros ? `<a class="boton" href="${UNIRSE}">Hazte miembro</a>` : ""}</div>`;
+}
+function muroPinta() {
+  const M = D.muro || {miembros: [], superchats: []};
+  $("#lado-izq").innerHTML = cajaMuro("miembros", M.miembros, 40);
+  $("#lado-der").innerHTML = cajaMuro("superchats", M.superchats, 40);
+  $("#muro-movil").innerHTML = cajaMuro("miembros", M.miembros, 30) + (M.superchats.length ? cajaMuro("superchats", M.superchats, 30) : "");
+}
+
+function pestana(id) {
+  document.querySelectorAll("nav.pestanas button").forEach(b => {
+    const si = b.id === "t-" + id;
+    b.setAttribute("aria-selected", si);
+    document.getElementById(b.getAttribute("aria-controls")).hidden = !si;
+  });
+  history.replaceState(null, "", "#" + id);
+}
+
+document.querySelectorAll("nav.pestanas button").forEach(b => b.addEventListener("click", () => pestana(b.id.slice(2))));
+document.querySelectorAll("[data-orden]").forEach(b => b.addEventListener("click", () => {
+  orden = b.dataset.orden;
+  document.querySelectorAll("[data-orden]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  jugadores();
+}));
+$("#mas-jugadores").addEventListener("click", () => { cuantosJ = 50; jugadores(); });
+$("#mas-paises").addEventListener("click", () => { cuantosP = 30; paises(); });
+$("#q").addEventListener("input", buscar);
+
+async function carga() {
+  try {
+    const r = await fetch("datos.json?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
+    D = await r.json();
+  } catch (e) {
+    $("#hora").textContent = "no se han podido cargar los datos";
+    return;
+  }
+  $("#hora").textContent = hace(D.actualizado);
+  cifras(); muroPinta(); jugadores(); paises(); juegos(); buscar();
+}
+const ini = location.hash.slice(1);
+if (["jugadores", "paises", "juegos"].includes(ini)) pestana(ini);
+carga();
+setInterval(carga, 5 * 60000);
+</script>
+</body></html>
