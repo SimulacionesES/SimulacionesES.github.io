@@ -224,7 +224,7 @@ footer a{color:var(--tinta2)}
 
 <footer>
   <p>Cuenta el último mes: si pasas 30 días sin jugar, sales de la lista. Sale el mismo nombre que ves en el directo.<br>
-  ¿No quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y te quitamos.
+  ¿No quieres salir? Busca tu nombre arriba, entra en tu página y abajo del todo pulsa «¿Es tu página y no quieres salir?»<span id="pie-quitarme" hidden>, o escribe <b>!quitarme</b> en el chat del directo</span>.
   · <a href="../privacidad/#es">Privacidad</a></p>
   <p id="pie-premios">Sin apuestas, sin premios y sin compras: solo por diversión.</p>
 </footer>
@@ -487,6 +487,7 @@ async function carga() {
     if (D.pase === true) document.getElementById("pie-premios").textContent =      // con el pase: premios de adorno
       "Sin apuestas ni compras: los premios del pase son solo de adorno y no valen dinero.";
     document.getElementById("t-pase").hidden = D.pase !== true;   // PASE DE TEMPORADA (apagado hasta que llegue true)
+    $("#pie-quitarme").hidden = !(D.comandos || []).some(c => c.c === "!quitarme");   // solo si «!quitarme» está encendido
   } catch (e) {
     $("#hora").textContent = "no se han podido cargar los datos";
     return;

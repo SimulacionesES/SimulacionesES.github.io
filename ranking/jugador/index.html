@@ -90,6 +90,16 @@ footer{color:var(--tinta3);font-size:13.5px;margin-top:28px;text-align:center}
 .pase-premio small{display:block;color:var(--tinta3);font-size:11px}
 .pase-ej{color:#d9c6ff;border:1px solid #9b6bff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;display:inline-block;margin:6px 6px 0 0}
 footer a{color:var(--tinta2)}
+/* «¿Es tu página y no quieres salir?»: pasos sencillos, sin tener que saber qué es GitHub */
+.salir{max-width:520px;margin:10px auto 0;text-align:left;background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:0 14px}
+.salir summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--tinta2);list-style:none;text-align:center}
+.salir summary::-webkit-details-marker{display:none}
+.salir summary::after{content:" ▾"}.salir[open] summary::after{content:" ▴"}
+.salir ol{margin:0 0 10px;padding-left:20px;color:var(--tinta2);font-size:14px;line-height:1.5}
+.salir li{margin:0 0 8px}
+.salir kbd{font:700 13px ui-monospace,Consolas,monospace;background:var(--tarjeta2);color:var(--tinta);border-radius:6px;padding:1px 6px}
+.salir .boton{margin:6px 0 4px;font-size:13.5px;padding:10px;background:var(--tarjeta2);color:var(--tinta);border:1px solid var(--borde)}
+.salir .nota{font-size:12.5px;color:var(--tinta3);margin:0 0 12px}
 </style></head><body><main>
 <div class="arriba">
   <a href="../"><span aria-hidden="true">←</span> Ranking de los directos</a>
@@ -98,8 +108,18 @@ footer a{color:var(--tinta2)}
 <div id="ficha"><p class="aviso">Cargando…</p></div>
 <footer>
   <p>Cuenta el último mes: si pasas 30 días sin jugar, esta página desaparece. Se actualiza cada pocos minutos.<br>
-  ¿Es tu página y no quieres salir? <a href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues">Pídelo aquí</a> y la quitamos.
-  · <a href="../../privacidad/#es">Privacidad</a></p>
+  <a href="../../privacidad/#es">Privacidad</a></p>
+  <details class="salir" id="salir">
+    <summary>¿Es tu página y no quieres salir?</summary>
+    <ol>
+      <li id="salir-chat" hidden>Lo más fácil: escribe <kbd>!quitarme</kbd> en el chat del directo. En unos minutos desaparece esta página. Puedes seguir jugando.</li>
+      <li>Pulsa este botón: se abre un mensaje para nosotros con la dirección de esta página ya puesta.
+        <a class="boton" id="salir-pide" target="_blank" rel="noopener" href="https://github.com/SimulacionesES/SimulacionesES.github.io/issues/new">Pedir que me quiten</a></li>
+      <li>Te pedirá entrar en GitHub (si no tienes cuenta, se hace gratis en un momento). Luego pulsa el botón verde <b>«Create»</b> y listo.</li>
+      <li>En menos de 2 días quitamos la página y borramos tus datos.</li>
+    </ol>
+    <p class="nota">Ese mensaje lo puede ver cualquiera: no escribas tu correo ni otros datos personales, con el enlace basta.</p>
+  </details>
   <p id="pie-premios">Sin apuestas, sin premios y sin compras: solo por diversión.</p>
 </footer>
 </main>
@@ -336,6 +356,7 @@ async function carga() {
     D = await rd.json();
     if (D.pase === true) document.getElementById("pie-premios").textContent =      // con el pase: premios de adorno
       "Sin apuestas ni compras: los premios del pase son solo de adorno y no valen dinero.";
+    $("#salir-chat").hidden = !(D.comandos || []).some(c => c.c === "!quitarme");   // solo si «!quitarme» está encendido
     const fichas = rj.ok ? await rj.json() : {};
     if (!fichas[ID]) {
       aviso("No encontramos a este jugador", 'Puede que lleve más de 30 días sin jugar. Busca tu nombre en el <a href="../">ranking</a>.');
@@ -346,6 +367,10 @@ async function carga() {
     if (!D) aviso("No se han podido cargar los datos", 'Prueba otra vez en un momento o vuelve al <a href="../">ranking</a>.');
   }
 }
+// El mensaje para quitarte va ya escrito con la dirección de esta página
+$("#salir-pide").href = "https://github.com/SimulacionesES/SimulacionesES.github.io/issues/new?" + new URLSearchParams({
+  title: "Quitarme de la web",
+  body: "Quiero dejar de salir en la web del ranking.\n\nMi página: " + location.origin + location.pathname + "?id=" + ID}).toString();
 carga();
 setInterval(() => { if (!document.hidden) carga(); }, 5 * 60000);
 </script>
