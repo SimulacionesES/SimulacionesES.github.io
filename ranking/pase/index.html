@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pase de temporada · Directos de Simulaciones</title>
+<meta name="description" content="El pase de temporada de los directos de Simulaciones: niveles, premios, retos de la semana y quién va primero.">
+<link rel="icon" href="../logo.png">
+<style>
+@font-face{font-family:Rubik;src:url(../rubik800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+  --fondo:#1b1533;--tarjeta:#251d45;--tarjeta2:#2e2554;--borde:#3a3066;
+  --tinta:#f4f1ff;--tinta2:#b9b1d9;--tinta3:#8c84ad;
+  --tema:#6fd3ff;--tema2:#b9a2ff;--ejercito:#9b6bff;--gratis:#8e99a8;
+  --grad:linear-gradient(90deg,#f07ad8,#a97cff 35%,#5cc8ff 70%,#6ff0c4);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:12px 14px 60px}
+.titulo{font-family:Rubik,system-ui,sans-serif;font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+.arriba{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.arriba a{color:var(--tinta2);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:8px;padding:6px 0}
+.arriba img{width:36px;height:36px;border-radius:10px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--tema);outline-offset:2px}
+.heroe{position:relative;overflow:hidden;background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:20px 16px 16px}
+.heroe::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--tema),var(--tema2))}
+.heroe small{color:var(--tema2);font-weight:700;letter-spacing:.04em}
+.heroe h1{font-size:clamp(26px,7vw,44px);line-height:1.05;margin:4px 0 6px}
+.heroe p{margin:4px 0 0;color:var(--tinta2)}
+.lider{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--tarjeta2);border-radius:999px;padding:4px 12px 4px 6px;font-weight:650}
+.lider img{width:30px;height:20px;border-radius:4px;object-fit:cover}
+.bloque{background:var(--tarjeta);border:1px solid var(--borde);border-radius:18px;padding:14px;margin:12px 0}
+.bloque h2{font-size:19px;margin:0 0 4px}
+.bloque .sub{color:var(--tinta2);font-size:14px;margin:0 0 12px}
+/* el camino: una columna por nivel, gratis arriba y Ejército abajo; en el móvil se desliza */
+.camino{position:relative;display:grid;grid-auto-flow:column;grid-template-columns:30px;grid-auto-columns:128px;gap:8px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scroll-padding-left:38px;scroll-behavior:smooth;cursor:grab;scrollbar-width:thin;scrollbar-color:#9b6bff99 transparent}
+.camino::-webkit-scrollbar{height:6px}.camino::-webkit-scrollbar-thumb{background:#9b6bff99;border-radius:9px}.camino::-webkit-scrollbar-track{background:transparent}
+.camino.arrastra{cursor:grabbing;user-select:none;scroll-snap-type:none;scroll-behavior:auto}
+.camino img{-webkit-user-drag:none;user-select:none}
+/* deslizar el camino: flechas, degradado de «hay más» y saltos por grado */
+.camino-caja{position:relative}
+.camino-caja::after{content:"";position:absolute;right:0;top:0;bottom:10px;width:48px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--tarjeta));transition:opacity .2s}
+.camino-caja.fin::after{opacity:0}
+.flecha{position:absolute;top:calc(50% + 8px);transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:0;background:#f4f1ff;color:#1b1533;font:800 26px/40px Rubik,system-ui,sans-serif;box-shadow:0 4px 16px #000a;cursor:pointer;padding:0}
+.flecha:hover{background:#fff}.flecha.izq{left:40px}.flecha.der{right:4px}.flecha[hidden]{display:none}
+.grados{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.grados button{background:var(--tarjeta2);color:var(--tinta);border:1px solid var(--borde);border-radius:999px;padding:5px 12px;font:700 13px Rubik,system-ui,sans-serif;cursor:pointer}
+.grados button.ej{border-color:var(--ejercito)}
+.grados button.activo{background:var(--tema);border-color:var(--tema);color:#15121f}
+.nivel{scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr 1fr;gap:6px}
+.nivel .n{text-align:center;font-family:Rubik,system-ui,sans-serif;font-weight:800;color:var(--tinta2);font-size:14px}
+.casilla{border-radius:12px;border:2px solid var(--borde);background:var(--tarjeta2);min-height:112px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.casilla{position:relative;padding-top:16px}
+.casilla.gratis{border-color:var(--gratis);background:#262236}
+.casilla.ejercito{border-color:var(--ejercito);background:linear-gradient(180deg,#4b2fa0,#2b1d66);box-shadow:0 0 14px #9b6bff40}
+.casilla .tag{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font:800 9.5px/1.5 Rubik,system-ui,sans-serif;letter-spacing:.6px;padding:0 8px;border-radius:0 0 8px 8px;white-space:nowrap}
+.casilla.gratis .tag{background:var(--gratis);color:#15121f}
+.casilla.ejercito .tag{background:var(--ejercito);color:#fff}
+/* rótulo de cada fila: se queda a la izquierda al deslizar */
+.rot{position:sticky;left:0;z-index:2;background:var(--tarjeta);box-shadow:6px 0 8px -4px #0008}
+.rotulo{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;border-radius:8px;font:800 12px Rubik,system-ui,sans-serif;letter-spacing:1px}
+.rotulo.gratis{background:#8e99a833;color:#cfd6e0}
+.rotulo.ejercito{background:var(--ejercito);color:#fff}
+.casilla.vacia{opacity:.45;border-style:dashed}
+.casilla img{width:112px;height:62px;object-fit:contain}
+.casilla span{font-size:12.5px;color:var(--tinta);line-height:1.2;margin-top:4px}
+.casilla code,.lleva code{font:700 11.5px/1.2 ui-monospace,Consolas,monospace;color:var(--tema);margin-top:3px}
+.lleva{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lleva li{background:var(--tarjeta2);border-radius:12px;padding:10px 12px}
+.lleva code{font-size:15px;background:#1b1533;border-radius:6px;padding:1px 6px}
+.casilla code,.lleva code{cursor:pointer}.casilla code:hover,.lleva code:hover{text-decoration:underline}
+.filas{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px;color:var(--tinta2);font-size:13.5px}
+.filas i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse}
+td{padding:7px 4px;border-top:1px solid var(--borde);font-size:15px}
+td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.retos{display:grid;gap:8px}
+.reto{display:flex;justify-content:space-between;gap:10px;background:var(--tarjeta2);border-radius:12px;padding:10px 12px;font-weight:650}
+.reto b{color:var(--tema);white-space:nowrap}
+ol.rk{list-style:none;margin:0;padding:0}
+ol.rk li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid var(--borde)}
+ol.rk .pos{width:30px;text-align:center;font-family:Rubik,system-ui,sans-serif;font-weight:800;color:var(--tinta3)}
+ol.rk img{width:28px;height:19px;border-radius:3px;object-fit:cover;flex:none}
+ol.rk a{color:var(--tinta);text-decoration:none;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rk .nv{font-family:Rubik,system-ui,sans-serif;font-weight:800;background:var(--tarjeta2);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
+ol.rk .ej{color:#d9c6ff;font-size:12px;font-weight:700;border:1px solid var(--ejercito);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.dos{display:grid;gap:12px}
+@media(min-width:720px){.dos{grid-template-columns:1fr 1fr}.dos .bloque{margin:0}}
+.aviso{text-align:center;padding:36px 10px;color:var(--tinta2)}
+.juega{display:block;text-align:center;background:var(--tinta);color:var(--fondo);font-weight:800;text-decoration:none;border-radius:14px;padding:12px;margin:14px 0}
+footer{color:var(--tinta3);font-size:13.5px;margin-top:28px;text-align:center}
+footer a{color:var(--tinta2)}
+.unirse{display:inline-block;background:var(--ejercito);color:#fff;font-weight:700;text-decoration:none;border-radius:999px;padding:9px 18px;margin:8px 0 2px}
+.dos + .dos{margin-top:12px}
+</style></head><body><main>
+<div class="arriba">
+  <a href="../"><span aria-hidden="true">←</span> Ranking de los directos</a>
+  <a href="../" aria-label="Simulaciones"><img src="../logo.png" alt=""></a>
+</div>
+<div id="pase"><p class="aviso">Cargando…</p></div>
+<footer>
+  <p>Todo lo que se gana en el pase es para que se vea: marcos, iconos, estelas e insignias. Nada ayuda a ganar una partida.<br>
+  Si pasas 30 días sin jugar, tu pase se borra y empiezas de cero (normas de YouTube). · <a href="../../privacidad/#es">Privacidad</a></p>
+</footer>
+</main>
+<script>
+"use strict";
+const N = new Intl.NumberFormat("es-ES");
+const $ = s => document.querySelector(s);
+let P = null, D = null;
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c])); }
+function pais(iso) { return (D && D.nombres && D.nombres[iso]) || iso || "Sin país"; }
+function band(iso) { return iso ? `<img src="../banderas/${esc(iso)}.png" alt="" onerror="this.style.visibility='hidden'">` : ""; }
+function fecha(iso) {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1, d)).toLocaleDateString("es-ES", {day: "numeric", month: "long", timeZone: "UTC"});
+}
+
+function casilla(x, camino) {
+  if (!x) return `<div class="casilla ${camino} vacia"><span></span></div>`;
+  const tag = camino === "ejercito" ? "★ EJÉRCITO" : "GRATIS";
+  return `<div class="casilla ${camino}"><b class="tag">${tag}</b><img src="premios/T${esc(P.temporada)}/${esc(x.id)}.png" alt="" loading="lazy"><span>${esc(x.nombre)}</span>${x.clave ? `<code>!lleva ${esc(x.clave)}</code>` : ""}</div>`;
+}
+
+function pinta() {
+  const t = P.tema || {};
+  document.documentElement.style.setProperty("--tema", "#" + (t.color || "6fd3ff"));
+  document.documentElement.style.setProperty("--tema2", "#" + (t.color2 || "b9a2ff"));
+  const total = P.niveles.length;
+  const nGratis = new Set(P.premios.filter(x => x.camino === "gratis").map(x => x.nivel)).size;
+  let cols = `<div class="nivel rot"><div class="n">&nbsp;</div><div class="rotulo gratis">GRATIS</div>${P.ejercito ? `<div class="rotulo ejercito">★ EJÉRCITO</div>` : ""}</div>`;
+  for (let n = 1; n <= total; n++) {
+    let g = P.premios.filter(x => x.nivel === n && x.camino === "gratis");
+    const e = P.ejercito ? P.premios.filter(x => x.nivel === n && x.camino === "ejercito") : [];
+    if (!g.length && !e.length) continue;                   // solo los niveles que traen algo
+    if (e.length > g.length) g = Array(e.length - g.length).fill(null).concat(g);   // (el último nivel trae dos: la estela y la insignia, juntas)
+    for (let i = 0; i < Math.max(g.length, e.length); i++)
+      cols += `<div class="nivel" data-n="${n}"><div class="n">NIVEL ${n}</div>${casilla(g[i], "gratis")}${P.ejercito ? casilla(e[i], "ejercito") : ""}</div>`;
+  }
+  const grados = {};                                       // grado → sus niveles (para saltar)
+  for (const x of P.premios) {
+    const g = +((x.id.match(/_(\d)/) || [])[1] || 0);
+    if (!g) continue;
+    grados[g] = grados[g] || {de: 99, a: 0, ej: true};
+    if (x.camino === "gratis") grados[g].ej = false;
+    if (x.camino !== (P.ejercito ? "ejercito" : "gratis")) continue;   // los niveles, los del camino de arriba del todo
+    grados[g].de = Math.min(grados[g].de, x.nivel); grados[g].a = Math.max(grados[g].a, x.nivel);
+  }
+  const saltos = Object.keys(grados).map(Number).sort((a, b) => a - b).map(g => `<button type="button" data-n="${grados[g].de}" data-hasta="${grados[g].a}"${grados[g].ej ? ' class="ej"' : ""}>Grado ${g}${grados[g].ej ? " ★" : ""} · niv. ${grados[g].de}-${grados[g].a}</button>`).join("");
+  const pts = P.puntos;
+  const como = [
+    ["Cada minuto en el que juegas", `+${pts.minuto}`],
+    ["Cada ronda jugada", `+${pts.ronda}`],
+    ["Tu país gana (1.º / 2.º / 3.º)", `+${pts.podio.join(" / +")}`],
+    ["Primer juego del día", `+${pts.primero_dia}`],
+    ["Racha de días seguidos", `+${pts.racha_dia} por día (hasta +${pts.racha_max})`],
+    ["Cada reto de la semana", `+${pts.reto}`],
+  ].map(([a, b]) => `<tr><td>${esc(a)}</td><td class="v">${esc(b)}</td></tr>`).join("");
+  const lider = P.paises.length ? P.paises[0] : null;
+  const rk = P.ranking.length ? P.ranking.map((f, i) => `<li><span class="pos">${i + 1}</span>${band(f.i)}
+      <a href="../jugador/?id=${esc(f.id)}">${esc(f.n)}</a>${f.e ? `<span class="ej">Ejército</span>` : ""}<span class="nv">NV ${f.l}</span></li>`).join("")
+    : `<li>${P.proxima ? "Todos empiezan de cero cuando arranque la temporada." : "Aún no ha jugado nadie esta temporada."}</li>`;
+  const ps = P.paises.map((p, i) => `<li><span class="pos">${i + 1}</span>${band(p.iso)}<a>${esc(pais(p.iso))}</a><span class="nv">${N.format(p.p)}</span></li>`).join("");
+  const pasadas = (P.pasadas || []).map(h => `<li><span class="pos">T${h.t}</span>${band((h.podio || [])[0])}<a>${esc(pais((h.podio || [])[0]))}</a>
+      <span class="nv">${N.format(h.terminaron || 0)} ${h.terminaron === 1 ? "lo terminó" : "lo terminaron"}</span></li>`).join("");
+  $("#pase").innerHTML = `
+    <section class="heroe"><small>PASE DE TEMPORADA</small>
+      <h1 class="titulo">Temporada ${P.temporada} · ${esc(t.nombre || "")}</h1>
+      <p>${P.proxima ? `<b>Empieza el ${new Date(P.inicio + "T12:00:00").toLocaleDateString("es", {weekday: "long"})} ${fecha(P.inicio)}</b> y dura hasta el ${fecha(P.fin)}` : `Del ${fecha(P.inicio)} al ${fecha(P.fin)} · ${N.format(P.jugadores)} ${P.jugadores === 1 ? "persona jugando" : "personas jugando"}`}</p>
+      ${lider ? `<span class="lider">${band(lider.iso)}Va primero ${esc(pais(lider.iso))}</span>` : ""}
+    </section>
+    <a class="juega" href="https://www.youtube.com/@SimulacionesES/live">¡Juega en el directo y sube de nivel! Tu nivel y tus premios, en tu página del ranking</a>
+    <div class="bloque"><h2 class="titulo">El camino</h2>
+      <p class="sub">${total} niveles. ${P.ejercito ? `En el camino del Ejército hay premio en cada nivel; en el gratis, en ${nGratis} de ellos.` : `El camino gratis trae premio en ${nGratis} de ellos.`} Son 3 piezas (icono, marco y estela) y cada una mejora a la anterior; cada nivel cuesta un poco más que el de antes.</p>
+      <div class="filas"><span><i style="background:var(--gratis)"></i><b>Arriba, gratis:</b> para todos</span>
+        ${P.ejercito ? `<span><i style="background:var(--ejercito)"></i><b>Abajo, Ejército del Chat:</b> para los miembros del canal</span>` : ""}</div>
+      <div class="grados">${saltos}</div>
+      <div class="camino-caja"><button type="button" class="flecha izq" aria-label="Niveles anteriores">‹</button><div class="camino">${cols}</div><button type="button" class="flecha der" aria-label="Más niveles">›</button></div>
+      ${P.ejercito ? `<p class="sub">El camino del Ejército es para quien es miembro del canal algún día de la temporada; si te unes más tarde, recibes lo de todos los niveles que ya tienes. Lo ganado se queda aunque dejes de ser miembro (mientras no pases 30 días sin jugar).</p><a class="unirse" href="https://www.youtube.com/@SimulacionesES/join">Hazte miembro</a>` : ""}
+    </div>
+    <div class="bloque"><h2 class="titulo">Cómo ponerte un premio</h2>
+      <ul class="lleva">
+        <li>Lo mejor que has ganado de cada pieza <b>se pone solo</b>: no tienes que hacer nada.</li>
+        <li>¿Prefieres otro que ya tengas, de esta temporada o de otra? Escribe en el chat del directo <code>!lleva</code> y su palabra, por ejemplo <code>!lleva ${esc((P.premios.find(x => x.clave) || {}).clave || "copo")}</code>. La palabra de cada premio sale debajo de él, aquí y en tu página. <b>Toca el comando y se copia</b>, listo para pegarlo en el chat.</li>
+        <li><code>!lleva normal</code> vuelve a ponerte lo mejor. No hace falta registrarse: el chat ya sabe quién eres.</li>
+      </ul></div>
+    <div class="dos">
+      <div class="bloque"><h2 class="titulo">Cómo se ganan puntos</h2>
+        <p class="sub">Solo jugando: escribir más rápido no da más. Como mucho ${N.format(pts.tope_dia)} puntos al día (los retos, aparte).</p>
+        <table>${como}</table></div>
+      <div class="bloque"><h2 class="titulo">${P.proxima ? "Retos de la primera semana" : "Retos de esta semana"}</h2>
+        <p class="sub">Cambian cada lunes.</p>
+        <div class="retos">${P.retos.map(r => `<div class="reto"><span>${esc(r.txt)}</span><b>+${pts.reto}</b></div>`).join("")}</div></div>
+    </div>
+    <div class="dos">
+      <div class="bloque"><h2 class="titulo">Quién va más alto</h2><p class="sub">Esta temporada.</p><ol class="rk">${rk}</ol></div>
+      <div class="bloque"><h2 class="titulo">Países</h2><p class="sub">Los puntos de toda su gente.</p><ol class="rk">${ps || "<li>Aún nada.</li>"}</ol>
+        ${pasadas ? `<h2 class="titulo" style="margin-top:16px">Temporadas pasadas</h2><p class="sub">El país que ganó cada una.</p><ol class="rk">${pasadas}</ol>` : ""}</div>
+    </div>`;
+}
+
+// El camino se desliza: flechas, botones de grado, arrastrar con el ratón; el degradado avisa de que hay más.
+function prepCamino() {
+  const cam = $(".camino"), caja = $(".camino-caja");
+  if (!cam || !caja) return;
+  const izq = caja.querySelector(".izq"), der = caja.querySelector(".der");
+  const ancho = () => Math.max(136, Math.floor((cam.clientWidth - 38) / 136) * 136);
+  izq.onclick = () => cam.scrollBy({left: -ancho()});
+  der.onclick = () => cam.scrollBy({left: ancho()});
+  const botones = [...document.querySelectorAll(".grados button")];
+  botones.forEach(b => b.onclick = () => {
+    const col = cam.querySelector(`.nivel[data-n="${b.dataset.n}"]`);
+    if (col) cam.scrollTo({left: col.offsetLeft - 38});
+  });
+  const marca = () => {
+    const max = cam.scrollWidth - cam.clientWidth - 2;
+    izq.hidden = cam.scrollLeft < 4;
+    der.hidden = cam.scrollLeft >= max;
+    caja.classList.toggle("fin", cam.scrollLeft >= max);
+    let n = 1;
+    for (const c of cam.querySelectorAll(".nivel[data-n]")) if (c.offsetLeft - 38 <= cam.scrollLeft + 20) n = +c.dataset.n;
+    if (cam.scrollLeft >= max && botones.length) n = +botones[botones.length - 1].dataset.n;   // al final, el último grado
+    botones.forEach(b => b.classList.toggle("activo", n >= +b.dataset.n && n < +b.dataset.hasta + 1));
+  };
+  cam.addEventListener("scroll", marca, {passive: true});
+  window.addEventListener("resize", marca);
+  marca();
+  let arr = null;                                            // arrastrar con el ratón (en el móvil ya se desliza con el dedo)
+  cam.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("code")) return;
+    arr = {x: e.clientX, s: cam.scrollLeft, mov: false};
+  });
+  window.addEventListener("pointermove", e => {
+    if (!arr) return;
+    const d = e.clientX - arr.x;
+    if (!arr.mov && Math.abs(d) > 5) { arr.mov = true; cam.classList.add("arrastra"); }
+    if (arr.mov) cam.scrollLeft = arr.s - d;
+  });
+  window.addEventListener("pointerup", () => { arr = null; cam.classList.remove("arrastra"); });
+}
+
+(async () => {
+  try {
+    const t = Math.floor(Date.now() / 60000);
+    const [rd, rp] = await Promise.all([fetch("../datos.json?t=" + t, {cache: "no-store"}), fetch("../pase.json?t=" + t, {cache: "no-store"})]);
+    D = await rd.json();
+    P = rp.ok ? await rp.json() : null;
+    if (!D.pase || !P) {
+      $("#pase").innerHTML = `<div class="aviso"><h1 class="titulo">El pase aún no ha empezado</h1><p>Muy pronto.</p></div>`;
+      return;
+    }
+    pinta();
+    prepCamino();
+  } catch (e) {
+    $("#pase").innerHTML = `<div class="aviso"><h1 class="titulo">No se ha podido cargar</h1><p>Prueba otra vez en un rato.</p></div>`;
+  }
+})();
+</script>
+<script>
+// Clic (o toque) en un comando del chat, como «!lleva copo», y se copia para pegarlo en el chat del directo.
+document.addEventListener("click", async (ev) => {
+  const c = ev.target.closest("code");
+  if (!c || c.dataset.ok) return;
+  const txt = c.textContent.trim();
+  if (!txt.startsWith("!") || !txt.includes(" ")) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    const t = document.createElement("textarea");
+    t.value = txt; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    t.remove();
+  }
+  if (!ok) return;
+  c.dataset.ok = "1"; c.textContent = "¡Copiado!";
+  setTimeout(() => { c.textContent = txt; delete c.dataset.ok; }, 1300);
+});
+</script>
+</body></html>

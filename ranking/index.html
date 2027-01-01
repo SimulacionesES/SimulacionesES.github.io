@@ -36,7 +36,7 @@ header a{color:var(--tinta2)}
 nav.pestanas{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--fondo);padding:8px 0;margin-bottom:6px;overflow-x:auto;scrollbar-width:none}
 nav.pestanas::-webkit-scrollbar{display:none}
 nav.pestanas>*{flex:none;white-space:nowrap}
-@media(max-width:419px){nav.pestanas{gap:5px}nav.pestanas button,nav.pestanas a.pase-tab{padding:7px 11px!important;font-size:14px!important}}
+@media(max-width:419px){nav.pestanas{gap:6px;flex-wrap:wrap!important;overflow:visible!important}nav.pestanas button,nav.pestanas a.pase-tab{padding:7px 11px!important;font-size:14px!important}}
 nav.pestanas button,.chips button{font:inherit;color:var(--tinta2);background:var(--tarjeta);border:1px solid var(--borde);border-radius:999px;
   padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px}
 nav.pestanas a.pase-tab{color:var(--tinta);background:var(--tarjeta);border:1px solid #9b6bff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;text-decoration:none}
@@ -485,7 +485,7 @@ async function carga() {
     const r = await fetch("datos.json?t=" + Math.floor(Date.now() / 60000), {cache: "no-store"});
     D = await r.json();
     if (D.pase === true) document.getElementById("pie-premios").textContent =      // con el pase: premios de adorno
-      "Sin apuestas ni compras: los premios del pase son solo de adorno y no valen dinero.";
+      "Sin apuestas: los premios del pase son solo de adorno y no valen dinero.";
     document.getElementById("t-pase").hidden = D.pase !== true;   // PASE DE TEMPORADA (apagado hasta que llegue true)
     $("#pie-quitarme").hidden = !(D.comandos || []).some(c => c.c === "!quitarme");   // solo si «!quitarme» está encendido
   } catch (e) {
